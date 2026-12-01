@@ -211,7 +211,16 @@ class DataFrameBuilderForHistograms(DataFrameBuilderBase):
         self.DefineAndAppend(
             "WhadCand_isValid", "(wjet1_isValid && wjet2_isValid) || fatwjet_isValid"
         )
-        self.DefineAndAppend("inclusive", "HbbCand_isValid && (DL || WhadCand_isValid)")
+        # Two AK4 b-jet candidates in every category and channel, also in boosted. The networks have
+        # inputs built from both candidates (DL: MT2_ll, MT2_bb, MT2_blbl1/2, min_lb_dR; SL: bjet1/2
+        # kinematics and b-tag scores, bb_*, lep1_bjets_minDr, met_bb_dphi); with one AK4 jet the second
+        # candidate is an all-zero four-vector (HH_bbWW#241). Resolved events always have two, and SL
+        # boosted_W requires two b-tagged ones. In boosted this removes the signal of m_X >~ 1.2 TeV whose
+        # b quarks merge into one AK4 jet (0 below 800 GeV) and well below 1% of the background.
+        self.DefineAndAppend(
+            "inclusive",
+            "HbbCand_isValid && bjet2_isValid && (DL || WhadCand_isValid)",
+        )
         self.DefineAndAppend(
             "boosted_H", "inclusive && (fatbjet_isValid && !fatwjet_isValid)"
         )
