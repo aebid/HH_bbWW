@@ -6,6 +6,13 @@ if __name__ == "__main__":
 from FLAF.Common.HistHelper import *
 from FLAF.Common.Utilities import *
 
+# Every AK8 jet used in the analysis (H->bb and W->qq candidates, leading AK8 jet, baseline categories)
+# needs pT > 250 GeV; the anaTuples keep AK8 jets from 200 GeV. Between 200 and 250 GeV the efficiency of
+# the soft-drop mass requirement is 1-2% lower in data than in simulation, and the jets lie below the pT
+# range of the AK8 tagger scale factors (300 GeV and above). Above 250 GeV data and simulation agree within
+# a few per mille (HH_bbWW#208). The DeepHME inputs keep the full anaTuple AK8 collection.
+FATJET_PT_MIN = 250
+
 WorkingPointsParticleNet = {
     "Run3_2022": {"Loose": 0.047, "Medium": 0.245, "Tight": 0.6734},
     "Run3_2022EE": {"Loose": 0.0499, "Medium": 0.2605, "Tight": 0.6915},
@@ -201,8 +208,12 @@ class DataFrameBuilderForHistograms(DataFrameBuilderBase):
 
     def defineCategories(self):
         self.DefineAndAppend("baseline", f"return true;")
-        self.DefineAndAppend("baseline_resolved", f"(SelectedFatJet_pt.size() == 0)")
-        self.DefineAndAppend("baseline_boosted", f"(SelectedFatJet_pt.size() >= 1)")
+        self.DefineAndAppend(
+            "baseline_resolved", f"(Sum(SelectedFatJet_pt > {FATJET_PT_MIN}) == 0)"
+        )
+        self.DefineAndAppend(
+            "baseline_boosted", f"(Sum(SelectedFatJet_pt > {FATJET_PT_MIN}) >= 1)"
+        )
 
         # Test boosted -> res2b -> recovery
         self.DefineAndAppend(
@@ -694,7 +705,7 @@ def defineJetSelections(df, isData, era="Run3_2023BPix"):
 
     df = df.Define(
         "LeadFatJet_Sel",
-        "SelectedFatJet_pt > 0",
+        f"SelectedFatJet_pt > {FATJET_PT_MIN}",
     )
     df = df.Define("LeadFatJet_idx", "CreateIndexes(Sum(LeadFatJet_Sel))")
     df = df.Define(
@@ -714,9 +725,10 @@ def defineJetSelections(df, isData, era="Run3_2023BPix"):
             f"leadfatjet_isValid ? LeadFatJet_{var}[0] : std::decay_t<decltype(LeadFatJet_{var})>::value_type()",
         )
 
+    # H->bb candidate: AK8 pT > FATJET_PT_MIN (see its definition, HH_bbWW#208).
     df = df.Define(
         "FatBJet_Sel",
-        "SelectedFatJet_particleNetWithMass_HbbvsQCD > 0.92 && SelectedFatJet_msoftdrop > 30",
+        f"SelectedFatJet_pt > {FATJET_PT_MIN} && SelectedFatJet_particleNetWithMass_HbbvsQCD > 0.92 && SelectedFatJet_msoftdrop > 30",
     )
     df = df.Define("FatBJet_idx", "CreateIndexes(Sum(FatBJet_Sel))")
     df = df.Define(
@@ -824,7 +836,7 @@ def defineJetSelections(df, isData, era="Run3_2023BPix"):
     df = df.Define("Nfatjets", "SelectedFatJet_pt.size()")
     df = df.Define(
         "hadWcand_FatJet",
-        "SelectedFatJet_pt > 0.0 && SelectedFatJet_msoftdrop > 20.0 && SelectedFatJet_particleNetWithMass_WvsQCD > 0.1",
+        f"SelectedFatJet_pt > {FATJET_PT_MIN} && SelectedFatJet_msoftdrop > 20.0 && SelectedFatJet_particleNetWithMass_WvsQCD > 0.1",
     )
     # Create a mask removing FatJets that are chosen as the FatBJet
     df = df.Define(
