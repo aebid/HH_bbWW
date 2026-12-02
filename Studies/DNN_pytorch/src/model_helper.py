@@ -225,7 +225,10 @@ def add_derived_features(df, features):
 
 def _load_fold(data_path, weight_path, feature_map, extra_vars, cfg):
     class_setup = get_class_setup(cfg)
-    all_possible_features = list(set(feature_map["resolved"] + feature_map["boosted"]))
+    # Union over the configured regimes (a config may train one regime only)
+    all_possible_features = list(
+        set(f for feats in feature_map.values() for f in feats)
+    )
 
     # Exclude dynamic '_scaled', derived and spin features from ROOT branch loading
     parent_features = [
