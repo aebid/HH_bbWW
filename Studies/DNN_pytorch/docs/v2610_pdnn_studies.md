@@ -277,12 +277,26 @@ Result for v1: `02_limits_v1_combined.png`.
 - **Result, boosted alone.** no AK8 mass 1.10-1.25 at 300-1000 GeV. no msoftdrop 1.03-1.09 at 400-1000 GeV.
 - **Selection effect.** `v2610_boost250_v2b` vs `v2610_pDNN_v2b` (old selection), combined: within 3% at
   most masses. Worse by 13-20% at 550-650 GeV and by 5-9% above 1.2 TeV. At 550-650 GeV the loss
-  is in res2b (1.13-1.25), which now holds the migrated events. Not yet separated from the new resolved network.
+  is in res2b (1.13-1.25), which now holds the migrated events.
+- **Migrated events.** Events whose H->bb candidate was an AK8 jet at 200-250 GeV are now resolved. They are
+  2.5-4.4% of the res2b signal at 600-800 GeV and at most 0.6% of the res2b background (matched by event).
+  A veto on them would lose signal.
+- **Old vs new resolved network.** `v2610_boost250_oldres`: the original `v2610_pDNN_v2b` ONNX models applied
+  to the new dataset (`apply_pdnn.py`, no training). res2b, new network / old network: 0.99-1.00 up to 450 GeV,
+  0.87-0.96 at 500-600 GeV, 1.23-1.25 at 650 GeV, 0.97-1.07 above. Mean over 500-700 GeV 1.00 (spin 0) and
+  1.04 (spin 2). Recovery within about 10%, no trend. The new resolved network is not worse overall.
+- **Selection, network fixed.** Old network, new dataset / old dataset, res2b: 1.14-1.22 at 500-600 GeV,
+  mean 1.08-1.11 over 500-700 GeV. Recovery within 3% (one point 1.06). The quick res2b limits swing by about
+  20% between neighbouring masses at 550-650 GeV, and spin 0 and spin 2 disagree at 600 GeV. The 650 GeV peak
+  of the combined ratio is partly this binning noise.
 - **Overtraining (no AK8 mass).** 76 KS tests: none with p < 0.01 (lowest 0.011). AUC validation minus
   training: mean -0.001, range -0.023 to +0.027.
 - **Figures.** `comparisons/boost250/combined_ratio_nomass_nomsd.png`,
   `comparisons/boost250/boosted/limit_comparison_boosted.png`.
-- **Decision.** Open: the loss of the no-mass model is beyond the seed noise (user's decision).
+- **Decision (user, 2026-12-03).** Deploy the no-mass boosted network and the new resolved network as
+  `DoubleLepton_Parametric_{Boosted,Resolved}_v3`. The AK8 masses are mismodelled (soft-drop mass about 4%,
+  PNet mass about 1.5%), and there is no Run 3 jet mass scale or resolution correction. The final limits
+  with all uncertainties decide the cost.
 
 ## 11. Run-2-like MEDIUM b-tagging vs LOOSE (deferred)
 
