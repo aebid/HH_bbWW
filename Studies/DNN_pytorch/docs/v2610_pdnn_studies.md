@@ -253,6 +253,37 @@ Result for v1: `02_limits_v1_combined.png`.
 - **Assumption.** The projection assumes the systematics and control-region constraints of the
   full analysis change the limits of both models by the same factor.
 
+## 13. New boosted selection and boosted network without the AK8 jet mass (2026-12-02/03)
+
+- **Why.** HH_bbWW#257 requires AK8 pT > 250 GeV for every AK8 jet. HH_bbWW#256 requires two AK4 b-jet
+  candidates. About 40% of the boosted background moves to res2b/recovery or is dropped. The soft-drop
+  mass of the H->bb candidate is about 4% lower in data than in simulation (#208). It is an input of the
+  boosted network.
+- **Dataset.** New training HistTuples `v2610_boost250_training` (HH_bbWW branch `boost250-production`,
+  `b157450`). Dataset `DNNDatasets/v2610_boost250_training`: 6.18M events per parity (old 6.20M).
+  Migrated events have AK4-based inputs, so the old dataset cannot be filtered instead.
+- **Models.** All with the v2b settings, trained on the new dataset:
+  - `v2610_boost250_v2b`: v2b inputs, boosted and resolved. Reference, and the new resolved network.
+  - `v2610_boost250_nomass`: boosted without `fatbjet_msoftdrop` and `fatbjet_mass_PNetCorr` (19 inputs).
+  - `v2610_boost250_nomsd`: boosted without `fatbjet_msoftdrop` (20 inputs).
+- **Combined limits.** The variants have a boosted network only. Their boosted card is combined with the
+  res2b and recovery cards of `v2610_boost250_v2b` (same combine options). This recombination reproduces
+  the v2b combined limits exactly (closure at all 60 points).
+- **Result, combined.** Ratio to the v2b-input model, both spins:
+  - no AK8 mass: below 1.02 up to 600 GeV; 1.05-1.15 at 650-1100 GeV (peak 850-900); 1.00-1.07 above.
+  - no msoftdrop: below 1.005 up to 600 GeV; 1.02-1.08 at 650-1100 GeV; within noise above.
+  - Seed noise (section 7) is 2-3% at 450-900 GeV and 4-6% above 1 TeV. Both variants exceed it at
+    650-1100 GeV. The no-mass loss is about twice the no-msoftdrop loss there.
+- **Result, boosted alone.** no AK8 mass 1.10-1.25 at 300-1000 GeV. no msoftdrop 1.03-1.09 at 400-1000 GeV.
+- **Selection effect.** `v2610_boost250_v2b` vs `v2610_pDNN_v2b` (old selection), combined: within 3% at
+  most masses. Worse by 13-20% at 550-650 GeV and by 5-9% above 1.2 TeV. At 550-650 GeV the loss
+  is in res2b (1.13-1.25), which now holds the migrated events. Not yet separated from the new resolved network.
+- **Overtraining (no AK8 mass).** 76 KS tests: none with p < 0.01 (lowest 0.011). AUC validation minus
+  training: mean -0.001, range -0.023 to +0.027.
+- **Figures.** `comparisons/boost250/combined_ratio_nomass_nomsd.png`,
+  `comparisons/boost250/boosted/limit_comparison_boosted.png`.
+- **Decision.** Open: the loss of the no-mass model is beyond the seed noise (user's decision).
+
 ## 11. Run-2-like MEDIUM b-tagging vs LOOSE (deferred)
 
 Run 2 required MEDIUM b-tagged jets; this analysis uses LOOSE (`idbtagPNetB >= 1`), which
