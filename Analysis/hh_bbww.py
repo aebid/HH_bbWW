@@ -6,12 +6,12 @@ if __name__ == "__main__":
 from FLAF.Common.HistHelper import *
 from FLAF.Common.Utilities import *
 
-# Every AK8 jet used in the analysis (H->bb and W->qq candidates, leading AK8 jet, baseline categories)
-# needs pT > 250 GeV; the anaTuples keep AK8 jets from 200 GeV. Between 200 and 250 GeV the efficiency of
-# the soft-drop mass requirement is 1-2% lower in data than in simulation, and the jets lie below the pT
-# range of the AK8 tagger scale factors (300 GeV and above). Above 250 GeV data and simulation agree within
-# a few per mille (HH_bbWW#208). The DeepHME inputs keep the full anaTuple AK8 collection.
-FATJET_PT_MIN = 250
+# Minimum pT of every AK8 jet used in the analysis (H->bb and W->qq candidates, leading AK8 jet, baseline
+# categories). 200 GeV is the anaTuple threshold, so the cut is the same as before HH_bbWW#257 (250 GeV).
+# In DL tt events the data/MC efficiency of the H->bb candidate selection (HbbvsQCD > 0.92 and
+# msoftdrop > 30) is 0.95 +- 0.08 at 200-250 GeV, the same as at higher pT (HH_bbWW#208). The AK8 H->bb
+# scale factors start at 300 GeV; below that they take the 300-350 GeV value.
+FATJET_PT_MIN = 200
 
 WorkingPointsParticleNet = {
     "Run3_2022": {"Loose": 0.047, "Medium": 0.245, "Tight": 0.6734},
