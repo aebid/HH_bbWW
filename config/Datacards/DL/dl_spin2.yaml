@@ -19,7 +19,8 @@ include:
   # the signals of this spin, with their uncertainties (shared with SL/sl_spin2.yaml)
   - ../signals/spin2.yaml
 
-# Compared with the Run 2 DL expected limit of the same spin (run2_external_limits.json).
+# Compared with the Run 2 DL expected limit of the same spin (run2_external_limits.json, DL/: post-fit
+# expected, i.e. after the fit to the Run 2 data; the pre-fit expected curves are kept under prefit/DL/).
 limit_plots:
   - name: spin2_run3_vs_run2
     bands: true

@@ -19,8 +19,9 @@ include:
   # the signals of this spin, with their uncertainties (shared with DL/dl_spin2.yaml)
   - ../signals/spin2.yaml
 
-# Compared with the Run 2 SL expected limit of the same spin (run2_external_limits.json, SL/: recomputed from the
-# HIG-21-005 SL cards, which include a data-driven fake background, as these cards do).
+# Compared with the Run 2 SL post-fit expected limit of the same spin (run2_external_limits.json, SL/;
+# pre-fit expected under prefit/SL/). Recomputed from the
+# HIG-21-005 SL cards, which include a data-driven fake background, as these cards do.
 limit_plots:
   - name: spin2_sl
     bands: true
