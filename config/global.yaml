@@ -478,7 +478,7 @@ payload_producers:
     uproot_stepsize: '50MB'
     dependencies:
   BtagShape:
-    producers_module_name: BtagShapeProducer
+    producers_module_name: FLAF.Analysis.BtagShapeProducer
     producer_name: BtagShapeProducer
     weight_module: Analysis.hh_bbww
     save_as: json
