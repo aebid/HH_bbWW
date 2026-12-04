@@ -582,11 +582,8 @@ uncertainties:
           - ST
 
   # Higgs branching ratios: theory, so correlated across every era -- no `eras:` field,
-  # which is what makes them apply everywhere. Values at mH = 125.40 GeV (as the central BRs), LHC
-  # HWG YR4 update, THU + PU(m_q) + PU(alpha_s) in quadrature,
-  # https://twiki.cern.ch/twiki/bin/view/LHCPhysics/CERNYellowReportPageBR (read 2026-12-04). Was
-  # the 125.09 GeV row from
-  # https://gitlab.cern.ch/hh/naming-conventions#experimental-uncertainties
+  # which is what makes them apply everywhere. Values at mH = 125.40 GeV (as the central BRs), YR4:
+  # THU, PU(m_q), PU(alpha_s) in quadrature, https://twiki.cern.ch/twiki/bin/view/LHCPhysics/CERNYellowReportPageBR
   #
   # Single Higgs and VH belong in these lists once they carry their own BR treatment.
   #

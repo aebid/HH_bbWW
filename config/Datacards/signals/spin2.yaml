@@ -27,12 +27,10 @@ processes:
     allow_zero_integral: true
 
 uncertainties:
-  # Higgs BRs, correlated across eras. Uncertainties at mH = 125.40 GeV, the mass of the central
-  # BRs (FLAF crossSections13p6TeV.yaml): LHC HWG YR4 update, THU + PU(m_q) + PU(alpha_s) in
-  # quadrature, https://twiki.cern.ch/twiki/bin/view/LHCPhysics/CERNYellowReportPageBR (read
-  # 2026-12-04; the hh/naming-conventions values were the 125.09 GeV row). The process patterns
-  # are regexes: the signal names carry the resolved mass, so a literal name would silently
-  # match nothing.
+  # Higgs BRs, correlated across eras. Uncertainties at mH = 125.40 GeV (as the central BRs), YR4:
+  # THU, PU(m_q), PU(alpha_s) in quadrature, https://twiki.cern.ch/twiki/bin/view/LHCPhysics/CERNYellowReportPageBR
+  # The process patterns are regexes:
+  # the signal names carry the resolved mass, so a literal name would silently match nothing.
   - name: BR_hbb
     type: lnN
     processes:
