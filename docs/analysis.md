@@ -87,9 +87,7 @@ Two networks consume that grid, and they do not cover the same part of it:
   Fakes as a background ([Single-lepton fakes](#single-lepton-fakes)) and the DL preprocess step; no
   TT or W+jets control region is fitted, as they have no fake estimate. Expected limits only; they are
   not in `StatInference.cards` (they read the SL production, see
-  [Statistical inference](stat_inference.md));
-  the earlier single-file SL card, `config/Datacards/x_hh_bbww_SL_run3.yaml`, is kept for
-  reference only and still reads the per-mass regions `SR_SL_M${MX}` that no longer exist.
+  [Statistical inference](stat_inference.md)).
 
 Every mass point named in a `variables:` list also needs its binning in `config/plot/histograms.yaml`
 — a variable with no matching entry there stops `HistProducerFromNTuple` with a `KeyError`.
