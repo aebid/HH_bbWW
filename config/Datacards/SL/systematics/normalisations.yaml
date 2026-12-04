@@ -4,14 +4,17 @@ uncertainties:
   # as in theory.yaml). The same names and values as DL/systematics/normalisations.yaml (they are
   # cross-section terms, correlated between the channels); keep the two in step.
 
-  # WARNING: only XSDB's MC-integration error, not a QCD scale uncertainty (that is several %):
-  # to be replaced with a diboson theory number.
+  # VV is normalised to the NLO POWHEG cross sections (XSDB). At 13.6 TeV the NNLO is ~9 % higher
+  # (WZ: 50.5 pb NLO, 55.0 pb NNLO, CMS arXiv:2412.02477) with ~3 % uncertainty (WW: 125.8 +- 3.9 pb,
+  # NNLO QCD + NLO EW, CMS arXiv:2406.05101); +-10 % covers both.
   - name: CMS_bbww_minor_norm_VV
     type: shape
     processes: [ Minor ]
     preprocess:
-      member_values: { VV: 0.005 }
-  # VVV: no theory reference collected. PROPOSAL, to be confirmed.
+      member_values: { VV: 0.10 }
+  # VVV: no 13.6 TeV reference. At 13 TeV the NLO QCD scale uncertainties are WWW -3.9/+5.0 %,
+  # WWZ -6.1/+7.9 %, WZZ -5.1/+6.4 % (arXiv:2407.09600, Tables 10-12, no PDF uncertainty given);
+  # +-15 % covers them with PDF and the energy extrapolation.
   - name: CMS_bbww_minor_norm_VVV
     type: shape
     processes: [ Minor ]

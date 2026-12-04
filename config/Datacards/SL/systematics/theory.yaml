@@ -8,7 +8,10 @@ uncertainties:
     processes:
       - ST
     value: [ -0.022, +0.022 ]
-    # Taken from ST to tW (largest uncertainty on XS) needs to be updated for each decay process later
+    # tW's 13.6 TeV values (NLO+NNLL, 87.9 pb +2.0 -1.9 pb scale) for all of ST: they exceed the
+    # t- and s-channel ones (<= 1.7 % and 0.6 %, NNLO) on scale, PDF+alpha_s and m_top, and tW is
+    # 93-100 % of ST in the DL fit regions and 71 % in SR_SL (t-channel 27 %), so they cover the sum.
+    # https://twiki.cern.ch/twiki/bin/view/LHCPhysics/SingleTopNNLORef (cms-flaf/HH_bbWW#246)
 
   # Members of the merged backgrounds: each a shape of the merged process moving only its member,
   # built by the preprocess step: nominal + value x member nominal, `preprocess: member_values`
@@ -39,12 +42,13 @@ uncertainties:
     processes: [ TT ]
     preprocess:
       member_values: { ttV: 0.12 }
-  # ST: taken from tW for now (largest)
+  # ST: tW's (87.9 pb -+1.3 pb for m_top +-1 GeV), covering all modes (see QCD_scale_ST)
   - name: top_mass
     type: shape
     processes: [ TT, ST ]
     preprocess:
       member_values: { TT: [ -0.027, 0.028 ], ST: [ -0.015, 0.015 ] }
+  # ST: tW's (87.9 pb +-2.4 pb, covering all modes, see QCD_scale_ST).
   # H: ttH's (https://twiki.cern.ch/twiki/bin/view/LHCPhysics/LHCHWG136TeVxsec_extrap)
   # W: no value in DL either (there W is a nonprompt-lepton normalisation); here its normalisation
   # is a prior per jet category (normalisations.yaml), constrained by the SR windows alone (no control
