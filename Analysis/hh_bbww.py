@@ -6,11 +6,6 @@ if __name__ == "__main__":
 from FLAF.Common.HistHelper import *
 from FLAF.Common.Utilities import *
 
-# Minimum pT of every AK8 jet used in the analysis (H->bb and W->qq candidates, leading AK8 jet, baseline
-# categories). 200 GeV is the anaTuple threshold, so the cut is the same as before HH_bbWW#257 (250 GeV).
-# In DL tt events the data/MC efficiency of the H->bb candidate selection (HbbvsQCD > 0.92 and
-# msoftdrop > 30) is 0.95 +- 0.08 at 200-250 GeV, the same as at higher pT (HH_bbWW#208). The AK8 H->bb
-# scale factors start at 300 GeV; below that they take the 300-350 GeV value.
 FATJET_PT_MIN = 200
 
 WorkingPointsParticleNet = {
@@ -725,7 +720,6 @@ def defineJetSelections(df, isData, era="Run3_2023BPix"):
             f"leadfatjet_isValid ? LeadFatJet_{var}[0] : std::decay_t<decltype(LeadFatJet_{var})>::value_type()",
         )
 
-    # H->bb candidate: AK8 pT > FATJET_PT_MIN (see its definition, HH_bbWW#208).
     df = df.Define(
         "FatBJet_Sel",
         f"SelectedFatJet_pt > {FATJET_PT_MIN} && SelectedFatJet_particleNetWithMass_HbbvsQCD > 0.92 && SelectedFatJet_msoftdrop > 30",
