@@ -17,7 +17,8 @@ uncertainties:
     preprocess:
       member_values: { VVV: 0.15 }
   # Single Higgs is one process: ttH's QCD scale (the largest, dominant here):
-  # https://twiki.cern.ch/twiki/bin/view/LHCPhysics/LHCHWG136TeVxsec_extrap (13.6 TeV, mH = 125),
+  # https://twiki.cern.ch/twiki/bin/view/LHCPhysics/LHCHWG136TeVxsec_extrap (13.6 TeV; the same at
+  # mH = 125, 125.09 and 125.38 GeV, the mass of our single-Higgs cross sections; read 2026-12-04),
   # ttH +6.0 -9.3 % (QCD scale), +-3.5 % (PDF+alpha_s, in PDF_alphas, theory.yaml).
   - name: CMS_bbww_minor_norm_H
     type: shape

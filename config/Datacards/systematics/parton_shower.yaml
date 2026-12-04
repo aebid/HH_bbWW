@@ -1,7 +1,8 @@
 # Parton shower ISR/FSR (shared by all cards).
 uncertainties:
-  # one nuisance each, every process and era; shape-only (acceptance), so autolnNThr may drop it
-  # where the acceptance barely moves
+  # one nuisance each, every process and era. They are type: shape, so they stay shapes in every
+  # bin: autolnNThr only converts type: auto uncertainties to lnN, and a shape uncertainty is
+  # never dropped (StatInference dc_make/uncertainty.py, ShapeUncertainty.canIgnore -> False)
   - name: ps_isr
     type: shape
   - name: ps_fsr

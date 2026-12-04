@@ -582,7 +582,10 @@ uncertainties:
           - ST
 
   # Higgs branching ratios: theory, so correlated across every era -- no `eras:` field,
-  # which is what makes them apply everywhere. Values from
+  # which is what makes them apply everywhere. Values at mH = 125.40 GeV (as the central BRs), LHC
+  # HWG YR4 update, THU + PU(m_q) + PU(alpha_s) in quadrature,
+  # https://twiki.cern.ch/twiki/bin/view/LHCPhysics/CERNYellowReportPageBR (read 2026-12-04). Was
+  # the 125.09 GeV row from
   # https://gitlab.cern.ch/hh/naming-conventions#experimental-uncertainties
   #
   # Single Higgs and VH belong in these lists once they carry their own BR treatment.
@@ -599,19 +602,19 @@ uncertainties:
       - ^GluGluToRadion_bbWW_1L_
       - ^GluGluToRadion_bbWW_2L_
       # - ^XtoHHto2Tau2B_  # uncomment with the bbtautau signal above
-    value: [ -0.0126, 0.0124 ]
+    value: [ -0.0127, 0.0125 ]
   - name: BR_hww
     type: lnN
     processes:
       - ^GluGluToRadion_bbWW_1L_
       - ^GluGluToRadion_bbWW_2L_
-    value: [ -0.0152, 0.0153 ]
+    value: [ -0.0151, 0.0152 ]
   # Uncomment with the bbtautau signal above.
   # - name: BR_htt
   #   type: lnN
   #   processes:
   #     - ^XtoHHto2Tau2B_
-  #   value: [ -0.0163, 0.0165 ]
+  #   value: [ -0.0164, 0.0164 ]
 
 autolnNThr: 0.1
 asymlnNThr: 0.001

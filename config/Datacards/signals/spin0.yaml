@@ -27,26 +27,30 @@ processes:
     allow_zero_integral: true
 
 uncertainties:
-  # Higgs BRs (hh/naming-conventions), correlated across eras. The process patterns are regexes:
-  # the signal names carry the resolved mass, so a literal name would silently match nothing.
+  # Higgs BRs, correlated across eras. Uncertainties at mH = 125.40 GeV, the mass of the central
+  # BRs (FLAF crossSections13p6TeV.yaml): LHC HWG YR4 update, THU + PU(m_q) + PU(alpha_s) in
+  # quadrature, https://twiki.cern.ch/twiki/bin/view/LHCPhysics/CERNYellowReportPageBR (read
+  # 2026-12-04; the hh/naming-conventions values were the 125.09 GeV row). The process patterns
+  # are regexes: the signal names carry the resolved mass, so a literal name would silently
+  # match nothing.
   - name: BR_hbb
     type: lnN
     processes:
       - ^GluGluToRadion_bbWW_2L_
       - ^GluGluToRadion_bbWW_1L_
       - ^GluGluToRadion_bbTauTau_
-    value: [ -0.0126, 0.0124 ]
+    value: [ -0.0127, 0.0125 ]
   - name: BR_hww
     type: lnN
     processes:
       - ^GluGluToRadion_bbWW_2L_
       - ^GluGluToRadion_bbWW_1L_
-    value: [ -0.0152, 0.0153 ]
+    value: [ -0.0151, 0.0152 ]
   - name: BR_htt
     type: lnN
     processes:
       - ^GluGluToRadion_bbTauTau_
-    value: [ -0.0163, 0.0165 ]
+    value: [ -0.0164, 0.0164 ]
   # QCD scale and PDF shapes of the signals (see <channel>/systematics/theory.yaml for the
   # backgrounds'): one nuisance per signal sample, the same name at every mass; the member
   # histograms carry the mass (<signal>_QCDscale_shape_<signal>_<point>). The weights are
