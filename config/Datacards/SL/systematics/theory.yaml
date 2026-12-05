@@ -40,8 +40,16 @@ uncertainties:
     processes: [ DY ]
     preprocess:
       member_values: { DY_M_50: [ -0.011, 0.007 ] }
-  # ttV (ttZ + ttW): there is no LHC Top WG 13.6 TeV recommendation yet. +-12 % covers the NLO QCD
-  # scale uncertainty of both ttZ and ttW; replace with the official numbers once they exist.
+  # ttV (ttZ + ttW), one member, so one value covers both (read 2026-12-04):
+  # - ttZ, LHC Top WG, https://twiki.cern.ch/twiki/bin/view/LHCPhysics/TopXRef, 13.6 TeV, NLO+NNLL,
+  #   PDF4LHC21: 969.18 fb +6.7 -7.7 (scale) +-1.5 (alpha_s) +-2.0 (PDF); the page prints no unit for
+  #   the uncertainties, read as %. Our ttZ samples sum to 0.950 pb (XSDB).
+  # - ttW, no 13.6 TeV reference. 13 TeV, Buonocore et al., arXiv:2306.16311, Table 1: NNLO QCD +
+  #   NLO EW 745.3 fb +-6.7 % (scale) +-1.8 % (two-loop approx.), PDF (alpha_s) ~ +-1.8 %; NLO 622.0
+  #   fb, so NNLO+EW is 20 % above NLO. Our ttW sample is NLO-normalised (XSDB, TTLNu_1Jets FxFx).
+  # - ttW is 24-42 % of ttV in the DL SR and TT_CR and 33 % in SR_SL (Run3_2022EE, weight_Central).
+  # +-12 % is our choice: it covers the ~7 % scale uncertainty of both and a ttW normalisation gap of
+  # up to 20 % on a ~35 % share (in quadrature ~10 %). PDF_alphas (3 %) covers ttZ 2.5 %, ttW 1.8 %.
   - name: QCD_scale_ttV
     type: shape
     processes: [ TT ]
