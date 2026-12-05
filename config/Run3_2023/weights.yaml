@@ -26,28 +26,28 @@ norm:
     name: SingleMuonTrg_2023_{}
 
   bTagShape_lf:
-    expression: "(boosted ? 1.0f : weight_bTagShape_lf{scale}_rel) * final_weight"
+    expression: weight_bTagShape_lf{scale}_rel * final_weight
     name: CMS_btag_LF_{}
   bTagShape_hf:
-    expression: "(boosted ? 1.0f : weight_bTagShape_hf{scale}_rel) * final_weight"
+    expression: weight_bTagShape_hf{scale}_rel * final_weight
     name: CMS_btag_HF_{}
   bTagShape_lfstats1:
-    expression: "(boosted ? 1.0f : weight_bTagShape_lfstats1{scale}_rel) * final_weight"
+    expression: weight_bTagShape_lfstats1{scale}_rel * final_weight
     name: CMS_btag_lfstats1_2023_{}
   bTagShape_lfstats2:
-    expression: "(boosted ? 1.0f : weight_bTagShape_lfstats2{scale}_rel) * final_weight"
+    expression: weight_bTagShape_lfstats2{scale}_rel * final_weight
     name: CMS_btag_lfstats2_2023_{}
   bTagShape_hfstats1:
-    expression: "(boosted ? 1.0f : weight_bTagShape_hfstats1{scale}_rel) * final_weight"
+    expression: weight_bTagShape_hfstats1{scale}_rel * final_weight
     name: CMS_btag_hfstats1_2023_{}
   bTagShape_hfstats2:
-    expression: "(boosted ? 1.0f : weight_bTagShape_hfstats2{scale}_rel) * final_weight"
+    expression: weight_bTagShape_hfstats2{scale}_rel * final_weight
     name: CMS_btag_hfstats2_2023_{}
   bTagShape_cferr1:
-    expression: "(boosted ? 1.0f : weight_bTagShape_cferr1{scale}_rel) * final_weight"
+    expression: weight_bTagShape_cferr1{scale}_rel * final_weight
     name: CMS_btag_cferr1_{}
   bTagShape_cferr2:
-    expression: "(boosted ? 1.0f : weight_bTagShape_cferr2{scale}_rel) * final_weight"
+    expression: weight_bTagShape_cferr2{scale}_rel * final_weight
     name: CMS_btag_cferr2_{}
 
   DYw_stat_btag0:
@@ -74,12 +74,25 @@ norm:
   fatJetSF_Hbb:
     expression: "(boosted ? weight_FatJetSF_Hbb{scale}_rel : 1.0f) * final_weight"
     name: CMS_bbww_ak8_Hbb_2023_{}
+    requires: fatjet
   fatJetSF_Hcc:
     expression: "(boosted ? weight_FatJetSF_Hcc{scale}_rel : 1.0f) * final_weight"
     name: CMS_bbww_ak8_Hcc_2023_{}
+    requires: fatjet
   fatJetSF_tau21:
     expression: "(boosted ? weight_FatJetSF_tau21{scale}_rel : 1.0f) * final_weight"
     name: CMS_bbww_ak8_tau21_2023_{}
+    requires: fatjet
+  # processes without a real resonant X->bb jet (TT, DY, ...): AK8 SF = 1 +- fatjet_nonres_unc
+  fatJetSF_nonres:
+    expression: "(boosted ? fatjet_nonres_{scale} : 1.0f) * final_weight"
+    name: CMS_bbww_ak8_nonres_{}
+    requires: fatjet_nonres
+  # top pT reweighting is in the nominal; Up applies it twice, Down not at all
+  TopPt:
+    expression: top_pt_unc_{scale} * final_weight
+    name: CMS_bbww_top_pt_{}
+    requires: top_pt
 
   PS_ISR:
     expression: weight_base_isr{scale}_rel * final_weight
