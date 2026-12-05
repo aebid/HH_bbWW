@@ -211,6 +211,8 @@ class Card:
 
 
 class Binning:
+    MEMBER_FALLBACKS_FILE = "member_nominal_fallbacks.json"
+
     def __init__(self, card, era, cfg, input_dir, output_dir, saved=None):
         """`cfg`: the binning configuration (None with `saved`); `saved`: the binning of this
         era from a binning.json ({mass: {channel: {category: record}}}), whose edges are
@@ -256,6 +258,11 @@ class Binning:
         )  # (mass, directory, channels) -> fitted DY shape of fit-only windows
         self.member_uncs = model.member_uncs
         self.record = {}
+        # variations of a summed background in which a member enters at its nominal (see
+        # build_processes), one entry per (mass, era, channel, category, process, variation)
+        # naming the members at their nominal; written to MEMBER_FALLBACKS_FILE next to
+        # binning.json
+        self.member_fallbacks = {}
 
     @staticmethod
     def window_key(directory):
@@ -483,12 +490,15 @@ class Binning:
         """Inputs left out of a card category (preprocess: drop of the card's backgrounds)."""
         return self.card.model.dropped_in(category)
 
-    def build_processes(self, raw, category, lowmass, mass):
+    def build_processes(self, raw, category, lowmass, mass, where=None):
         """{output process: {suffix: (values, variances)}} of one era, suffix '' = nominal.
 
         With `lowmass` the low-mass member's MC is left out of its output process here (which
         keeps that member's variations, so it exists even if the member was its only one); the
-        estimate is added per bin range from the transfer (see bin_window)."""
+        estimate is added per bin range from the transfer (see bin_window).
+
+        `where`, (era, channel): record in member_fallbacks every variation in which a member,
+        or the whole process, enters at its nominal."""
         dropped = self.dropped_in(category)
         out = {}
         for proc, members in self.members.items():
@@ -499,10 +509,12 @@ class Binning:
             if lowmass and proc == self.lowmass["output"]:
                 mc_members = [m for m in members if m != self.lowmass["process"]]
             suffixes = set().union(*(variation_suffixes(raw, m) for m in members))
+            member_suffixes = set()
             for m in members:
                 found = self.card.member_suffixes(raw, m)
                 self.member_suffix_seen |= found
-                suffixes |= found
+                member_suffixes |= found
+            suffixes |= member_suffixes
             zero = np.zeros_like(raw[members[0]][0])
             shapes = {}
             for s in [""] + sorted(suffixes):
@@ -511,11 +523,40 @@ class Binning:
                     sum((p[0] for p in parts), zero),
                     sum((p[1] for p in parts), zero),
                 )
+            if where is not None:
+                for s in sorted(suffixes):
+                    lacking = [m for m in mc_members if m + s not in raw]
+                    if lacking:
+                        self.note_member_fallback(
+                            where,
+                            mass,
+                            category,
+                            proc,
+                            s,
+                            "member_lacks_variation",
+                            raw,
+                            mc_members,
+                            lacking,
+                            "member" if s in member_suffixes else "up_down",
+                        )
             # a member uncertainty declared for this process, whose own process has no
             # MC here: the nominal, as for the member values below
             for s in self.card.declared_member_suffixes(proc) - set(shapes):
                 shapes[s] = shapes[""]
                 self.member_suffix_seen.add(s)
+                if where is not None:
+                    self.note_member_fallback(
+                        where,
+                        mass,
+                        category,
+                        proc,
+                        s,
+                        "declared_member_without_mc",
+                        raw,
+                        mc_members,
+                        mc_members,
+                        "member",
+                    )
             for unc, terms in self.member_uncs.items():
                 if not any(m in self.members[proc] for m, _ in terms):
                     continue  # not this process's uncertainty
@@ -526,6 +567,19 @@ class Binning:
                     # nominal, so a card declaring it in every category still finds it
                     for direction in ("Down", "Up"):
                         shapes[f"_{unc}_{direction}"] = shapes[""]
+                        if where is not None:
+                            self.note_member_fallback(
+                                where,
+                                mass,
+                                category,
+                                proc,
+                                f"_{unc}_{direction}",
+                                "member_value_without_mc",
+                                raw,
+                                mc_members,
+                                mc_members,
+                                "member_value",
+                            )
                     continue
                 for k, direction in ((0, "Down"), (1, "Up")):
                     y = shapes[""][0] + sum(v[k] * raw[m][0] for m, v in terms)
@@ -546,6 +600,45 @@ class Binning:
                     for s in [""] + sorted(variation_suffixes(raw, name))
                 }
         return out
+
+    def note_member_fallback(
+        self,
+        where,
+        mass,
+        category,
+        proc,
+        suffix,
+        reason,
+        raw,
+        mc_members,
+        lacking,
+        kind,
+    ):
+        """Record that `lacking` members of `proc` enter its variation `suffix` at their
+        nominal (in the fine bins of the window, before the binning)."""
+        era, channel = where
+        key = (str(mass), era, channel, category, proc, suffix)
+        if key in self.member_fallbacks:
+            return
+        nominal = {m: float(np.sum(raw[m][0])) for m in mc_members}
+        total = sum(nominal.values())
+        self.member_fallbacks[key] = {
+            "mass": mass,
+            "era": era,
+            "channel": channel,
+            "category": category,
+            "process": proc,
+            "variation": suffix[1:],
+            "reason": reason,
+            "kind": kind,
+            "members_at_nominal": list(lacking),
+            "members_with_variation": [m for m in mc_members if m not in lacking],
+            "member_nominal_integrals": nominal,
+            "process_nominal_integral": total,
+            "share_at_nominal": (
+                sum(nominal[m] for m in lacking) / total if total else None
+            ),
+        }
 
     def lowmass_factors(self, suffixes):
         """How the low-mass estimate enters each DY variation: at its nominal, scaled by a
@@ -660,7 +753,8 @@ class Binning:
         nb = len(x_edges) - 1
         lowmass = self.lowmass_applies(channel, category)
         per_era = {
-            e: self.build_processes(r, category, lowmass, mass) for e, r in raw.items()
+            e: self.build_processes(r, category, lowmass, mass, where=(e, channel))
+            for e, r in raw.items()
         }
         x = 0.5 * (x_edges[1:] + x_edges[:-1])
         mode = self.template_mode(channel, category)
@@ -1037,13 +1131,37 @@ class Binning:
             # spawned, not forked: ROOT's state does not survive a fork
             ctx = multiprocessing.get_context("spawn")
             with ProcessPoolExecutor(min(jobs, len(masses)), mp_context=ctx) as pool:
-                for mass, record in zip(masses, pool.map(_run_mass, args)):
+                for mass, (record, fallbacks) in zip(masses, pool.map(_run_mass, args)):
                     self.record[str(mass)] = record
+                    self.member_fallbacks.update(fallbacks)
         else:
             for mass in masses:
                 self.run_mass(mass)
         with open(os.path.join(self.output_dir, "binning.json"), "w") as f:
             json.dump({"binning": {self.era: self.record}}, f, indent=1)
+        self.write_member_fallbacks()
+
+    def write_member_fallbacks(self):
+        """Every recorded member fallback, as one sorted JSON list, and a summary line per
+        (process, reason, members at nominal)."""
+        records = [self.member_fallbacks[k] for k in sorted(self.member_fallbacks)]
+        path = os.path.join(self.output_dir, self.MEMBER_FALLBACKS_FILE)
+        with open(path, "w") as f:
+            json.dump(records, f, indent=1)
+        summary = {}
+        for r in records:
+            k = (r["process"], r["reason"], "+".join(r["members_at_nominal"]))
+            summary[k] = summary.get(k, 0) + 1
+        for (proc, reason, lacking), n in sorted(summary.items()):
+            print(
+                f"WARNING: {proc}: {lacking or 'all members'} at the nominal in {n} "
+                f"variation(s) ({reason})"
+            )
+        print(
+            f"{len(records)} variation(s) of summed backgrounds with a member at its "
+            f"nominal, listed in {path}",
+            flush=True,
+        )
 
     @staticmethod
     def write(directory, procs, bins, edges, factors, lowmass, lowmass_process):
@@ -1083,7 +1201,8 @@ class Binning:
 
 def _run_mass(args):
     card, era, cfg, input_dir, output_dir, saved, mass = args
-    return Binning(card, era, cfg, input_dir, output_dir, saved).run_mass(mass)
+    binning = Binning(card, era, cfg, input_dir, output_dir, saved)
+    return binning.run_mass(mass), binning.member_fallbacks
 
 
 def main():
