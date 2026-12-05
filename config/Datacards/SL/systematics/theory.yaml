@@ -8,10 +8,15 @@ uncertainties:
     processes:
       - ST
     value: [ -0.022, +0.022 ]
-    # tW's 13.6 TeV values (NLO+NNLL, 87.9 pb +2.0 -1.9 pb scale) for all of ST: they exceed the
-    # t- and s-channel ones (<= 1.7 % and 0.6 %, NNLO) on scale, PDF+alpha_s and m_top, and tW is
-    # 93-100 % of ST in the DL fit regions and 71 % in SR_SL (t-channel 27 %), so they cover the sum.
-    # https://twiki.cern.ch/twiki/bin/view/LHCPhysics/SingleTopNNLORef (cms-flaf/HH_bbWW#246)
+    # tW's 13.6 TeV values for all of ST. LHC Top WG,
+    # https://twiki.cern.ch/twiki/bin/view/LHCPhysics/SingleTopNNLORef (read 2026-12-04, pb):
+    # tW (NLO+NNLL) 87.9 +2.0 -1.9 (scale) +-2.4 (PDF+alpha_s) -+1.3 (m_top);
+    # t-channel (NNLO, top + antitop) 232.2 +2.6 -1.9 / +3.4 -2.2 / +1.6 -1.9;
+    # s-channel (NNLO) 11.778 +0.070 -0.049 (scale) +-0.181 (PDF).
+    # tW's relative values are the largest on every item. ST composition (Run3_2022EE,
+    # weight_Central from the v2610_hmesub_v2 and v2610_sl_v3 HistTuples): tW is 93-100 % of ST in
+    # the DL fit regions and 71 % of SR_SL (t-channel 27 %, s-channel 2 %), so tW's values cover
+    # the sum (cms-flaf/HH_bbWW#246).
 
   # Members of the merged backgrounds: each a shape of the merged process moving only its member,
   # built by the preprocess step: nominal + value x member nominal, `preprocess: member_values`
