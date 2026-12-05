@@ -180,12 +180,33 @@ class Card:
         """'_<variation>' of every member histogram of `process` among `names`; a member
         histogram with {process} takes the merged-histogram process name (the signals').
         """
-        out = set()
-        for unc_name, members, _ in self.member_uncs:
+        return set(self.member_suffix_uncs(names, process))
+
+    def member_suffix_uncs(self, names, process, card_process=None):
+        """{'_<variation>': member uncertainty} of member_suffixes(names, process); with
+        `card_process`, of the member uncertainties the card applies to it only (a
+        histogram name with {process} matches every member uncertainty using that form).
+        """
+        out = {}
+        for unc_name, members, procs in self.member_uncs:
+            if card_process and procs and not matches(card_process, procs):
+                continue
             for m in members.all_members():
                 s = "_" + members.histogram_name(unc_name, process, m)
                 if process + s in names:
-                    out.add(s)
+                    out[s] = unc_name
+        return out
+
+    def declared_member_uncs(self, card_process):
+        """{'_<variation>': member uncertainty} of declared_member_suffixes(card_process)."""
+        out = {}
+        for unc_name, members, procs in self.member_uncs:
+            if "{process}" in members.histogram:
+                continue
+            if procs and not matches(card_process, procs):
+                continue
+            for m in members.all_members():
+                out["_" + members.histogram_name(unc_name, card_process, m)] = unc_name
         return out
 
     def declared_member_suffixes(self, card_process):
@@ -194,17 +215,7 @@ class Card:
         named without {process}: the datacard maker reads them for that process in every
         category, so they have to exist even where their own merged-histogram process
         has no MC (dropped, or no events)."""
-        out = set()
-        for unc_name, members, procs in self.member_uncs:
-            if "{process}" in members.histogram:
-                continue
-            if procs and not matches(card_process, procs):
-                continue
-            out |= {
-                "_" + members.histogram_name(unc_name, card_process, m)
-                for m in members.all_members()
-            }
-        return out
+        return set(self.declared_member_uncs(card_process))
 
     def resolved(self, names, mass):
         return [Template(n).safe_substitute(**{self.param: mass}) for n in names]
@@ -510,10 +521,14 @@ class Binning:
                 mc_members = [m for m in members if m != self.lowmass["process"]]
             suffixes = set().union(*(variation_suffixes(raw, m) for m in members))
             member_suffixes = set()
+            owner = (
+                {}
+            )  # '_<variation>' -> the member uncertainty of `proc` it belongs to
             for m in members:
                 found = self.card.member_suffixes(raw, m)
                 self.member_suffix_seen |= found
                 member_suffixes |= found
+                owner.update(self.card.member_suffix_uncs(raw, m, card_process=proc))
             suffixes |= member_suffixes
             zero = np.zeros_like(raw[members[0]][0])
             shapes = {}
@@ -526,22 +541,27 @@ class Binning:
             if where is not None:
                 for s in sorted(suffixes):
                     lacking = [m for m in mc_members if m + s not in raw]
-                    if lacking:
-                        self.note_member_fallback(
-                            where,
-                            mass,
-                            category,
-                            proc,
-                            s,
-                            "member_lacks_variation",
-                            raw,
-                            mc_members,
-                            lacking,
-                            "member" if s in member_suffixes else "up_down",
-                        )
+                    if s in member_suffixes:
+                        nuisance, kind = owner.get(s, s[1:]), "member"
+                    else:
+                        nuisance, kind = re.sub(r"_(Up|Down)$", "", s[1:]), "up_down"
+                    self.note_member_fallback(
+                        where,
+                        mass,
+                        category,
+                        proc,
+                        nuisance,
+                        s,
+                        "member_lacks_variation",
+                        raw,
+                        mc_members,
+                        lacking,
+                        kind,
+                    )
             # a member uncertainty declared for this process, whose own process has no
             # MC here: the nominal, as for the member values below
-            for s in self.card.declared_member_suffixes(proc) - set(shapes):
+            declared = self.card.declared_member_uncs(proc)
+            for s in sorted(set(declared) - set(shapes)):
                 shapes[s] = shapes[""]
                 self.member_suffix_seen.add(s)
                 if where is not None:
@@ -550,6 +570,7 @@ class Binning:
                         mass,
                         category,
                         proc,
+                        declared[s],
                         s,
                         "declared_member_without_mc",
                         raw,
@@ -573,6 +594,7 @@ class Binning:
                                 mass,
                                 category,
                                 proc,
+                                unc,
                                 f"_{unc}_{direction}",
                                 "member_value_without_mc",
                                 raw,
@@ -607,6 +629,7 @@ class Binning:
         mass,
         category,
         proc,
+        nuisance,
         suffix,
         reason,
         raw,
@@ -614,31 +637,71 @@ class Binning:
         lacking,
         kind,
     ):
-        """Record that `lacking` members of `proc` enter its variation `suffix` at their
-        nominal (in the fine bins of the window, before the binning)."""
+        """Count, per nuisance of `proc`, its variations (`suffix`) and the members of
+        `proc` that enter each at their nominal (`lacking`, may be empty); see
+        member_fallback_records for what is written."""
         era, channel = where
-        key = (str(mass), era, channel, category, proc, suffix)
-        if key in self.member_fallbacks:
+        key = (str(mass), era, channel, category, proc, nuisance)
+        g = self.member_fallbacks.get(key)
+        if g is None:
+            nominal = {m: float(np.sum(raw[m][0])) for m in mc_members}
+            g = self.member_fallbacks[key] = {
+                "mass": mass,
+                "era": era,
+                "channel": channel,
+                "category": category,
+                "process": proc,
+                "nuisance": nuisance,
+                "kind": kind,
+                "reasons": set(),
+                "variations": set(),
+                "missing": {},
+                "member_nominal_integrals": nominal,
+            }
+        if suffix in g["variations"]:
             return
-        nominal = {m: float(np.sum(raw[m][0])) for m in mc_members}
-        total = sum(nominal.values())
-        self.member_fallbacks[key] = {
-            "mass": mass,
-            "era": era,
-            "channel": channel,
-            "category": category,
-            "process": proc,
-            "variation": suffix[1:],
-            "reason": reason,
-            "kind": kind,
-            "members_at_nominal": list(lacking),
-            "members_with_variation": [m for m in mc_members if m not in lacking],
-            "member_nominal_integrals": nominal,
-            "process_nominal_integral": total,
-            "share_at_nominal": (
-                sum(nominal[m] for m in lacking) / total if total else None
-            ),
-        }
+        g["variations"].add(suffix)
+        if lacking:
+            g["reasons"].add(reason)
+        for m in lacking:
+            g["missing"][m] = g["missing"].get(m, 0) + 1
+
+    def member_fallback_records(self):
+        """One record per (mass, era, channel, category, process, nuisance) in which a
+        member enters at its nominal, sorted. Per such member: `lacks_all` if it has none
+        of the nuisance's variations (the nuisance is not on that member: by construction
+        for one defined per member process), `lacks_some` if it has some but not all of
+        them (a gap); with its share of the process's nominal yield in the window."""
+        records = []
+        for key in sorted(self.member_fallbacks):
+            g = self.member_fallbacks[key]
+            if not g["missing"]:
+                continue
+            n = len(g["variations"])
+            nominal = g["member_nominal_integrals"]
+            total = sum(nominal.values())
+            records.append(
+                {
+                    **{
+                        k: g[k]
+                        for k in ("mass", "era", "channel", "category", "process")
+                    },
+                    "nuisance": g["nuisance"],
+                    "kind": g["kind"],
+                    "reasons": sorted(g["reasons"]),
+                    "n_variations": n,
+                    "members": {
+                        m: {
+                            "status": "lacks_all" if c == n else "lacks_some",
+                            "variations_missing": c,
+                            "share_of_nominal": nominal[m] / total if total else None,
+                        }
+                        for m, c in sorted(g["missing"].items())
+                    },
+                    "members_with_all": sorted(set(nominal) - set(g["missing"])),
+                }
+            )
+        return records
 
     def lowmass_factors(self, suffixes):
         """How the low-mass estimate enters each DY variation: at its nominal, scaled by a
@@ -1142,23 +1205,29 @@ class Binning:
         self.write_member_fallbacks()
 
     def write_member_fallbacks(self):
-        """Every recorded member fallback, as one sorted JSON list, and a summary line per
-        (process, reason, members at nominal)."""
-        records = [self.member_fallbacks[k] for k in sorted(self.member_fallbacks)]
+        """member_fallback_records() as one JSON list, and a summary line per (process,
+        nuisance, member, status): a warning for the gaps (lacks_some)."""
+        records = self.member_fallback_records()
         path = os.path.join(self.output_dir, self.MEMBER_FALLBACKS_FILE)
         with open(path, "w") as f:
             json.dump(records, f, indent=1)
         summary = {}
         for r in records:
-            k = (r["process"], r["reason"], "+".join(r["members_at_nominal"]))
-            summary[k] = summary.get(k, 0) + 1
-        for (proc, reason, lacking), n in sorted(summary.items()):
+            for m, s in r["members"].items():
+                k = (s["status"], r["process"], r["nuisance"], m)
+                summary[k] = summary.get(k, 0) + 1
+        for (status, proc, nuisance, m), n in sorted(summary.items()):
+            what = (
+                "lacks some of its variations: a gap"
+                if status == "lacks_some"
+                else "has none of it: enters at its nominal"
+            )
             print(
-                f"WARNING: {proc}: {lacking or 'all members'} at the nominal in {n} "
-                f"variation(s) ({reason})"
+                f"{'WARNING: ' if status == 'lacks_some' else ''}{proc} {nuisance}: "
+                f"member {m} {what} ({n} window(s) x era(s))"
             )
         print(
-            f"{len(records)} variation(s) of summed backgrounds with a member at its "
+            f"{len(records)} (window, era, process, nuisance) with a member at its "
             f"nominal, listed in {path}",
             flush=True,
         )
