@@ -155,3 +155,11 @@ uncertainties:
     type: shape
     eras:
       - Run3_2023BPix
+  # AK8 jet mass scale and resolution of the ParticleNet-regressed mass, all AK8 jets in MC.
+  # JMAR recommendation for DNN-regressed masses: 2% JMS, 3% JMR (Gaussian smearing up, nominal
+  # down), no Run 3 study yet. Flat numbers, so one nuisance correlated across eras.
+  # https://cms-jme-jmar.docs.cern.ch/recommendations/jet-mass/
+  - name: CMS_jms_pnet
+    type: shape
+  - name: CMS_jmr_pnet
+    type: shape

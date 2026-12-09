@@ -134,6 +134,13 @@ corrections: &corrections_default
   JER:
     stage: AnaTuple
     apply_jet_horns_fix: true
+  # AK8 jet mass scale/resolution on the DNN-regressed (ParticleNet) mass, MC only: JMAR
+  # recommendation for DNN-regressed masses, no central correction, 2% JMS and 3% JMR
+  # (Gaussian smearing up, nominal down). Mass only, pt/eta/phi kept. Corrections/fatjet_mass.py.
+  fatjet_mass:
+    stage: AnaTuple
+    jms: 0.02
+    jmr: 0.03
   btag:
     normCacheProducer: BtagShape
     stages: [ AnaTuple, HistTuple, AnalysisCache ]
