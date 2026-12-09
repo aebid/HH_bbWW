@@ -106,6 +106,33 @@ def DefineWeightForHistograms(
     # the electron reconstruction SF branches exist only where ele.reco_sf is set
     if corrections.to_apply.get("ele", {}).get("reco_sf", False):
         weights_this_process.add("eleReco")
+    # The AK8 Hbb SF applies to real resonant X->bb jets only (signals and the processes in
+    # fatjet_resonant_processes). Other processes get SF = 1 and the flat fatjet_nonres nuisance.
+    if "fatjet" in weights_this_process and not (
+        process_group == "signals"
+        or global_params.get("process_name")
+        in global_params.get("fatjet_resonant_processes", [])
+    ):
+        weights_this_process.discard("fatjet")
+        weights_this_process.add("fatjet_nonres")
+        nonres_unc = float(global_params.get("fatjet_nonres_unc", 0.0))
+        for scale, sign in (("Up", 1.0), ("Down", -1.0)):
+            col = f"fatjet_nonres_{scale}"
+            if not dfw.df.HasColumn(col):
+                dfw.df = dfw.df.Define(col, f"{1.0 + sign * nonres_unc}f")
+    # Top pT reweighting. Corrections stores the SF only as the Up/Down _rel columns, with a
+    # central of 1, and only in the samples of the top_pt correction (TT). The nominal applies
+    # the SF once. Up and Down both remove it (uncorrected weight): a one-sided uncertainty.
+    # HasColumn also finds the column in shifted trees, where it comes from the central friend.
+    top_pt_col = "weight_base_top_ptUp_rel"
+    if process_group != "data" and dfw.df.HasColumn(top_pt_col):
+        weights_this_process.add("top_pt")
+        if not dfw.df.HasColumn("top_pt_unc_Up"):
+            dfw.df = dfw.df.Define(
+                "top_pt_unc_Up",
+                f"{top_pt_col} != 0 ? float(1.0 / {top_pt_col}) : 0.f",
+            )
+            dfw.df = dfw.df.Define("top_pt_unc_Down", "top_pt_unc_Up")
 
     total_weight_expression = (
         analysis.GetWeight(
