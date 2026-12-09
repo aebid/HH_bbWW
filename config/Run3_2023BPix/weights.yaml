@@ -119,3 +119,8 @@ shape:
     name: CMS_res_e_2023BPix_{}
   ScaRe:
     name: CMS_ScaRe_mu_2023BPix_{}
+  # AK8 jet mass scale/resolution: one nuisance for all eras (flat JMAR recommendation)
+  JMS:
+    name: CMS_jms_pnet_{}
+  JMR:
+    name: CMS_jmr_pnet_{}
