@@ -115,11 +115,12 @@ corrections: &corrections_default
     ana: bbWW
     tagger: particleNetWithMass_HbbvsQCD
     fatJetName: fatbjet # SelectedFatJet
-  # Muon scale/resolution uncertainty: one combined source ScaRe by default. split_scale_resolution:
-  # true gives MuScale + MuRes instead (needs matching weights.yaml and datacard names).
+  # Muon scale/resolution uncertainty: the two independent MUO sources MuScale + MuRes
+  # (split_scale_resolution); without it, one combined source ScaRe (the Corrections default).
   muScaRe: {
     stage: AnaTuple,
     mu_pt_for_ScaReApplication: "nano",
+    split_scale_resolution: true,
     selection: "Muon_looseId",
   }
   eleES: { stages: [ AnaTuple, AnalysisCache ] }
