@@ -23,7 +23,7 @@ production in the bb̄WW final state, built on the
 | **DeepHME** | Neural mass reconstruction of the HH system (the bb̄WW counterpart to SVfit). |
 | **B-tag-shape cache** | Per-event b-tag shape weights, pre-computed via `AnalysisCacheTask`. |
 | Resolved & boosted categories | Two topologies analysed (low- and high-p_T HH). |
-| **StatInference** | Datacards and limits (cards listed in `global.yaml`'s `StatInference.cards`: `DL/dl_spin0.yaml`, `DL/dl_spin2.yaml`; an SL skeleton in `SL/`, not used yet). |
+| **StatInference** | Datacards and limits (cards listed in `global.yaml`'s `StatInference.cards`: `DL/dl_spin0.yaml`, `DL/dl_spin2.yaml`; the SL cards in `SL/`: SR windows only, with the data-driven fakes, expected limits only, not listed yet). |
 
 Setup is in [Setup](setup.md); analysis-specific run notes in
 [Running the analysis](analysis.md); the statistics step in

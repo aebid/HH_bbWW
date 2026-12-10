@@ -1,101 +1,26 @@
 # HH->bbWW DL datacards, spin-2 (graviton) signal hypothesis.
-# Shared with dl_spin0.yaml: dl_common.yaml and the uncertainty files below; here only
-# the signals, their BR uncertainties and the limit plots.
+# Shared with dl_spin0.yaml: everything but the signals and the limit plots; the
+# signals, with their BR and theory uncertainties, are shared with the SL card of this spin.
 include:
+  # settings of every card (eras, fit and plot settings)
+  - ../common.yaml
   # uncertainties shared by all cards (every file of ../systematics/)
   - ../systematics/luminosity.yaml
   - ../systematics/leptons.yaml
   - ../systematics/jets.yaml
   - ../systematics/parton_shower.yaml
+  - ../systematics/dy_reweighting.yaml
   # DL-only uncertainties (every file of systematics/)
   - systematics/theory.yaml
-  - systematics/dy_reweighting.yaml
   - systematics/dy_template.yaml
   - systematics/normalisations.yaml
   - systematics/cr_shapes.yaml
   - dl_common.yaml
+  # the signals of this spin, with their uncertainties (shared with SL/sl_spin2.yaml)
+  - ../signals/spin2.yaml
 
-processes:
-  - process: GluGluToBulkGraviton_bbWW_2L_${MX}
-    hist_name: GluGluToBulkGraviton_bbWW_2L_${MX}
-    param_values: [ 250, 260, 270, 280, 300, 320, 350, 360, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900, 1000, 1100, 1200, 1300, 1400, 1500 ]
-    is_signal: true
-    allow_zero_integral: true
-
-  # 1L: reaches the dilepton categories only through a fake second lepton (~1-5 % of 2L)
-  - process: GluGluToBulkGraviton_bbWW_1L_${MX}
-    hist_name: GluGluToBulkGraviton_bbWW_1L_${MX}
-    param_values: [ 250, 260, 270, 280, 300, 320, 350, 360, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900, 1000, 1100, 1200, 1300, 1400, 1500 ]
-    is_signal: true
-    allow_zero_integral: true
-    allow_negative_bins_within_error: true
-    max_n_sigma_for_negative_bins: 2
-
-  - process: GluGluToBulkGraviton_bbTauTau_${MX}
-    hist_name: GluGluToBulkGraviton_bbTauTau_${MX}
-    param_values: [ 250, 260, 270, 280, 300, 320, 350, 360, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900, 1000, 1100, 1200, 1300, 1400, 1500 ]
-    is_signal: true
-    allow_zero_integral: true
-
-uncertainties:
-  # Higgs BRs (hh/naming-conventions), correlated across eras. The process patterns are regexes:
-  # the signal names carry the resolved mass, so a literal name would silently match nothing.
-  - name: BR_hbb
-    type: lnN
-    processes:
-      - ^GluGluToBulkGraviton_bbWW_2L_
-      - ^GluGluToBulkGraviton_bbWW_1L_
-      - ^GluGluToBulkGraviton_bbTauTau_
-    value: [ -0.0126, 0.0124 ]
-  - name: BR_hww
-    type: lnN
-    processes:
-      - ^GluGluToBulkGraviton_bbWW_2L_
-      - ^GluGluToBulkGraviton_bbWW_1L_
-    value: [ -0.0152, 0.0153 ]
-  - name: BR_htt
-    type: lnN
-    processes:
-      - ^GluGluToBulkGraviton_bbTauTau_
-    value: [ -0.0163, 0.0165 ]
-  # QCD scale and PDF shapes of the signals (see systematics/theory.yaml for the backgrounds'): one
-  # nuisance per signal sample, the same name at every mass; the member histograms carry the
-  # mass (<signal>_QCDscale_shape_<signal>_<point>). The weights are normalised to each sample's
-  # nominal sum of weights, so these are acceptance and shape effects only. No alpha_s: the
-  # signal samples have no alpha_s weights (members 101/102 are NaN).
-  - name: QCDscale_shape_GluGluToBulkGraviton_bbWW_2L
-    type: shape
-    processes: [ ^GluGluToBulkGraviton_bbWW_2L_ ]
-    members: &sig_qcd_scale
-      reduction: envelope
-      names: [ muR0p5_muF0p5, muR0p5_muF1, muR1_muF0p5, muR1_muF2, muR2_muF1, muR2_muF2 ]
-      histogram: QCDscale_shape_{process}_{member}
-  - name: pdf_shape_GluGluToBulkGraviton_bbWW_2L
-    type: shape
-    processes: [ ^GluGluToBulkGraviton_bbWW_2L_ ]
-    members: &sig_pdf_hessian
-      reduction: hessian
-      names: { first: 1, last: 100 }
-      histogram: pdf_shape_{process}_{member}
-  - name: QCDscale_shape_GluGluToBulkGraviton_bbWW_1L
-    type: shape
-    processes: [ ^GluGluToBulkGraviton_bbWW_1L_ ]
-    members: *sig_qcd_scale
-  - name: pdf_shape_GluGluToBulkGraviton_bbWW_1L
-    type: shape
-    processes: [ ^GluGluToBulkGraviton_bbWW_1L_ ]
-    members: *sig_pdf_hessian
-  - name: QCDscale_shape_GluGluToBulkGraviton_bbTauTau
-    type: shape
-    processes: [ ^GluGluToBulkGraviton_bbTauTau_ ]
-    members: *sig_qcd_scale
-  - name: pdf_shape_GluGluToBulkGraviton_bbTauTau
-    type: shape
-    processes: [ ^GluGluToBulkGraviton_bbTauTau_ ]
-    members: *sig_pdf_hessian
-
-
-# Compared with the Run 2 DL expected limit of the same spin (run2_external_limits.json).
+# Compared with the Run 2 DL post-fit expected limit of the same spin (run2_external_limits.json;
+# pre-fit under prefit/).
 limit_plots:
   - name: spin2_run3_vs_run2
     bands: true
@@ -110,8 +35,8 @@ limit_plots:
       xsec: pb
       y_log: true
       x_min: 200
-      x_max: 1500
-      y_min: 0.001
+      x_max: 1600
+      y_min: 0.002
       y_max: 100
 
   - name: spin2_channels

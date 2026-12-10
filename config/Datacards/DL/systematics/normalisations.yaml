@@ -3,21 +3,33 @@ uncertainties:
   # The members of Minor (and low-mass DY), as shapes of the merged process moving only that
   # member: nominal + value x member nominal (`preprocess: member_values`, as in theory.yaml).
 
-  # WARNING: only XSDB's MC-integration error, not a QCD scale uncertainty (that is several %):
-  # to be replaced with a diboson theory number.
+  # VV is normalised to the NLO POWHEG sample cross sections from XSDB (FLAF
+  # config/crossSections13p6TeV.yaml, e.g. WWto2L2Nu 11.79 pb); the old 0.5 % was their
+  # MC-integration error. References at 13.6 TeV (read 2026-12-04):
+  # - WZ, CMS arXiv:2412.02477, table "Flavour-inclusive total cross section result"
+  #   (60 < m_Z < 120 GeV): POWHEG NLO 50.5 pb, MATRIX NNLO QCD 55.0 +1.2 -1.1 (scale) pb,
+  #   i.e. NNLO/NLO = 1.089.
+  # - WW, CMS arXiv:2406.05101, introduction: MATRIX v2.1.0 NNLO QCD + NLO EW 125.8 +- 3.9 pb
+  #   (scale and PDF), i.e. 3.1 %.
+  # +-10 % is our choice: it covers the NLO -> NNLO shift (taken from WZ for all of VV) and the
+  # ~3 % NNLO uncertainty. The CMS MATRIX 13.6 TeV twiki (login only) was not read.
   - name: CMS_bbww_minor_norm_VV
     type: shape
     processes: [ Minor ]
     preprocess:
-      member_values: { VV: 0.005 }
-  # VVV: no theory reference collected. PROPOSAL, to be confirmed.
+      member_values: { VV: 0.10 }
+  # VVV: no 13.6 TeV reference found. At 13 TeV, NLO QCD, 4-flavour scheme, NNPDF3.0, no cuts:
+  # Celada et al., arXiv:2407.09600, Appendix B, Tables 10-12 (SM rows, read 2026-12-04):
+  # WWW 223.8 fb -3.9/+5.0 %, WWZ 173.6 fb -6.1/+7.9 %, WZZ 58.35 fb -5.1/+6.4 % (scale only, no
+  # PDF uncertainty, no ZZZ). +-15 % is our choice: it covers these scale bands, the missing PDF
+  # uncertainty and the 13 -> 13.6 TeV step.
   - name: CMS_bbww_minor_norm_VVV
     type: shape
     processes: [ Minor ]
     preprocess:
       member_values: { VVV: 0.15 }
   # Single Higgs is one process: ttH's QCD scale (the largest, dominant here):
-  # https://twiki.cern.ch/twiki/bin/view/LHCPhysics/LHCHWG136TeVxsec_extrap (13.6 TeV, mH = 125),
+  # https://twiki.cern.ch/twiki/bin/view/LHCPhysics/LHCHWG136TeVxsec_extrap (13.6 TeV, mH = 125.38),
   # ttH +6.0 -9.3 % (QCD scale), +-3.5 % (PDF+alpha_s, in PDF_alphas, theory.yaml).
   - name: CMS_bbww_minor_norm_H
     type: shape
@@ -45,11 +57,13 @@ uncertainties:
       member_values: { DY_M_10to50: 0.30 }
 
   # TT and DY normalisations: generous priors, constrained by TT_CR / DY_CR in the fit (as good as
-  # free rateParams); boosted shares res2b's (too few CR events).
+  # free rateParams). SR boosted shares res2b's; there are no boosted CRs (too few events: dropping them
+  # moved the expected limit by <= 1.3%, v2610_hmesub_v2 spin 0). res2b and recovery keep their own CRs and
+  # normalisations: one inclusive TT/DY CR with a shared normalisation costs ~7% at MX 300.
   - name: CMS_bbww_norm_TT_res2b
     type: lnN
     processes: [ TT ]
-    categories: [ SR_res2b, TT_res2b, DY_res2b, SR_boosted, TT_boosted, DY_boosted ]
+    categories: [ SR_res2b, TT_res2b, DY_res2b, SR_boosted ]
     value: 0.10
   - name: CMS_bbww_norm_TT_recovery
     type: lnN
@@ -59,7 +73,7 @@ uncertainties:
   - name: CMS_bbww_norm_DY_res2b
     type: lnN
     processes: [ DY ]
-    categories: [ SR_res2b, TT_res2b, DY_res2b, SR_boosted, TT_boosted, DY_boosted ]
+    categories: [ SR_res2b, TT_res2b, DY_res2b, SR_boosted ]
     value: 0.20
   - name: CMS_bbww_norm_DY_recovery
     type: lnN

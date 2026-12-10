@@ -123,6 +123,14 @@ uncertainties:
     type: shape
     eras:
       - Run3_2023BPix
+  # AK8 SF = 1 for processes without a real X->bb jet (TT, DY, ...), one nuisance for all eras
+  - name: CMS_bbww_ak8_nonres
+    type: shape
+    eras:
+      - Run3_2022
+      - Run3_2022EE
+      - Run3_2023
+      - Run3_2023BPix
   - name: CMS_scale_j_2022
     type: shape
     eras:

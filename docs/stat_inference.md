@@ -67,24 +67,50 @@ The cards are built from shared files, each card listing the ones it uses under 
 
 ```
 config/Datacards/
+  common.yaml               the settings of every card: eras, era groups, the lnN thresholds,
+                            autoMCStats, the campaigns, the impact plots, and the processes
+                            DL and SL define alike (data_obs, TT, ST)
+  signals/spin{0,2}.yaml    the signals of one spin (2L, 1L, bbtautau), with their BR and their
+                            QCD-scale / PDF shape uncertainties, shared by the DL and SL cards
   systematics/              the uncertainties shared by DL, SL and the CI cards, one file per topic:
     luminosity.yaml           luminosity and pileup
     leptons.yaml              muon and electron ID, isolation and trigger; electron scale and resolution
     jets.yaml                 JES, JER, AK4 b-tagging, AK8 Hbb, Hcc, tau21
     parton_shower.yaml        ISR, FSR
+    dy_reweighting.yaml       the DY reweighting's fit statistics and model variations
   DL/systematics/           the DL-only uncertainties:
     theory.yaml               process theory (QCD scale, PDF+alpha_s, top mass)
-    dy_reweighting.yaml       the DY reweighting's fit statistics and model variations
     dy_template.yaml          the DY templates and the low-mass DY estimate
     normalisations.yaml       TT/DY control-region normalisations, low-mass DY, Minor members
     cr_shapes.yaml            the control regions' DNN-shape nuisances
-  DL/dl_common.yaml         the other settings the DL spin cards share, with the process model
-                            of the preprocess step (members, drop, DY estimate settings)
+  DL/dl_common.yaml         the other settings the DL spin cards share: the inputs, channels,
+                            categories, the preprocess step and its process model (members, drop,
+                            DY estimate settings)
   DL/binning_eqsig_DL_v2610.yaml  the DL binning only (see "Where the binning is decided")
-  DL/dl_spin{0,2}.yaml      include every file above, then dl_common.yaml; add the signals,
-                            their BR uncertainties and the limit plots
-  SL/sl_common.yaml         the same for SL -- a skeleton for now, not in `cards:`
-  SL/sl_spin{0,2}.yaml
+  DL/dl_spin{0,2}.yaml      include common.yaml, every file of systematics/ and DL/systematics/,
+                            dl_common.yaml and the signals of their spin; add the limit plots
+  SL/systematics/           the SL-only uncertainties:
+    theory.yaml               DL's process theory numbers and names, for the SL backgrounds
+                              (W on its own; DY split as in DL); keep the two in step
+    normalisations.yaml       TT / W+jets normalisations per jet category, DY, Minor members
+    fakes.yaml                the Fakes nuisances (statistical per channel, category, era and part;
+                              method per channel, category and part), as named in config/processes.yaml
+  SL/sl_common.yaml         as dl_common.yaml for SL: the SR in the HME windows, no control
+                            region, the data-driven Fakes (`preprocess: gates: false`: binned but
+                            outside the binning gates, so the bins are those of the other
+                            backgrounds), TwoStageDNN_M<MX>_binary inputs (Run3_Model_DYSplit)
+  SL/binning_eqsig_SL_v2610.yaml  the SL binning only
+  SL/sl_spin{0,2}.yaml      as the DL spin cards, with SL/; not in `cards:`: they read the SL
+                            production (flavour Signal_Extraction_SL_window, with Fakes), so a
+                            run names them in a user_custom `StatInference: cards:` block with
+                            that production's --hists-version (expected limits only)
+  run2_external_limits.json the Run 2 (HIG-21-005) expected limits the limit plots overlay
+                            (`external_limits: [{ file: ..., key: <channel>/spin<J> }]`), on
+                            sigma(pp->X->HH) in pb, the same quantity as r (the signals are
+                            normalised to sigma(X->HH) = 1 pb): DL/ recomputed from the Run 2 DL
+                            cards; COMB/ the SL+DL combination from HEPData (ins2768920, tables
+                            resonant_spin0/2, fb / 1000); SL/ recomputed from the Run 2 SL cards
+                            (with their data-driven fakes; their workspace needs ulimit -s unlimited)
 ```
 
 Includes do not nest, so each card lists every file it uses, explicitly (a card can point to
@@ -94,8 +120,9 @@ in one card does not go unnoticed. The merge is
 strict: a top-level setting is made in one file only, and an entry of `processes`,
 `uncertainties`, `limit_plots` or `impact_plots` is defined once — anything set twice
 stops the chain with an error naming both files, never an override. A setting that
-differs between the spins therefore lives in each spin card, and one that differs between DL
-and SL in that channel's own files, not in `systematics/`.
+differs between the spins therefore lives in each spin card (or the signals file of the spin),
+and one that differs between DL and SL in that channel's own files, not in `common.yaml` or
+`systematics/`.
 Include paths are relative to the including file. To see a card as the chain reads it:
 
 ```bash
@@ -311,7 +338,8 @@ The DL cards (`DL/dl_spin0.yaml` and `DL/dl_spin2.yaml`, through their shared
 - bins the DNN score from the top down: the SR into equal-signal bins, the control
   regions into `control_region_bins` (5) bins of equal background. A bin closes only
   once every background passes the statistics and positivity gates, for the nominal and
-  every variation.
+  every variation; a background with `preprocess: {gates: false}` (the SL Fakes) is binned but
+  takes no part in them.
 
 ```yaml
 preprocess:
@@ -319,14 +347,14 @@ preprocess:
   args:
     - --binning-config
     - config/Datacards/DL/binning_eqsig_DL_v2610.yaml
-    - --jobs
-    - 8
+    - --masses
+    - ${MX}
 ```
 
-`--jobs` bins that many masses in parallel, one process each. On HTCondor, give
-`PreprocessShapesTask` as many CPUs (`--PreprocessShapesTask-n-cpus 8`, or through `LAW__`).
-The task stages every mass's inputs (~50 GB for 25 masses), so a local run needs
-`LAW_TARGET_TMP_DIR` on a large disk rather than the shared `/tmp`.
+`PreprocessShapesTask` has one branch per card, era and mass, and a branch stages only the inputs
+of its own mass (~0.65 GB); `${MX}` is replaced by the branch's mass, so `--masses ${MX}` restricts
+the script to it. The branches are independent jobs (`--workflow htcondor`: 50 jobs for the two DL
+cards). Without `--masses` the script would bin every mass of the card from the inputs of one.
 
 #### What is configured where
 
@@ -434,8 +462,8 @@ Hints:
 
 Declared in the datacard configuration's `impact_plots` block and drawn by
 `PlotPullsAndImpactsTask`, which writes to `<version>/ImpactPlots/<card>/<name>/<era>/<mass>/`
-on `fs_default`
-beside the limit plots:
+on `fs_StatInference` (`fs_default` unless set; see FLAF's
+[Storage](https://cms-flaf.github.io/FLAF/concepts/storage/)) beside the limit plots:
 
 ```sh
 law run PlotPullsAndImpactsTask \
@@ -452,7 +480,14 @@ impact_plots:
     plot_params:
       method: default
       order_by_impact: true
-      mc_stats: false
+      keep_failures: true
+      mc_stats: true
+      parameters_per_page: 50
+      pad_width: 1580
+      left_margin: 590
+      entry_height: 30
+      label_size: 22
+      labels: config/Datacards/impact_labels.py
 ```
 
 `poi_value` is the signal strength the Asimov dataset is built at, and it has to be near
@@ -521,4 +556,8 @@ and `C2V`, against a workspace other than the one the chain built.
     The combined cards carry a few hundred `autoMCStats` bins, so `mc_stats: true` puts
     ~460 parameters on the plot. `parameters_per_page` defaults to `-1`, meaning a single
     page, and the result is an unreadable hairline strip rather than an error — so the
-    task refuses the combination. Set `parameters_per_page: 25` alongside it.
+    task refuses the combination. The shared default (`common.yaml`) is the AN layout, frozen on
+    2026-11-19: 50 per page, canvas 1580 px, label margin 590 px, row height 30 px, label size 22, and
+    the MC-stat names shortened for display by `config/Datacards/impact_labels.py`
+    (`prop_binRun3_22_23_hh_bbww_<...>` -> `prop_bin_<...>`). The AN figures are also cropped to the
+    drawn area afterwards, which dhi does not do.

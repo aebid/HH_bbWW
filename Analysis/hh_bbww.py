@@ -6,6 +6,8 @@ if __name__ == "__main__":
 from FLAF.Common.HistHelper import *
 from FLAF.Common.Utilities import *
 
+FATJET_PT_MIN = 200
+
 WorkingPointsParticleNet = {
     "Run3_2022": {"Loose": 0.047, "Medium": 0.245, "Tight": 0.6734},
     "Run3_2022EE": {"Loose": 0.0499, "Medium": 0.2605, "Tight": 0.6915},
@@ -108,7 +110,12 @@ def GetWeight(
     if "trigger" in weights_this_process:
         weights_to_apply.append(f"{GetTriggerWeight()}")
     if "btag" in weights_this_process:
-        weights_to_apply_resolved.append(f"{GetBtagShapeWeight()}")
+        # AK4 b-tag shape SF in both categories: the boosted category uses AK4 b-tags
+        # too, and the BtagShape normalisation divides it out of every event.
+        weights_to_apply.append(f"{GetBtagShapeWeight()}")
+    if "top_pt" in weights_this_process:
+        # stored as the Up _rel column (= SF) with central 1, see histTupleDef
+        weights_to_apply.append("weight_base_top_ptUp_rel")
     if "fatjet" in weights_this_process:
         weights_to_apply_boosted.append(f"{GetFatBtagWeight()}")
     if "dy_hhbbtautau" in weights_this_process:
@@ -201,8 +208,12 @@ class DataFrameBuilderForHistograms(DataFrameBuilderBase):
 
     def defineCategories(self):
         self.DefineAndAppend("baseline", f"return true;")
-        self.DefineAndAppend("baseline_resolved", f"(SelectedFatJet_pt.size() == 0)")
-        self.DefineAndAppend("baseline_boosted", f"(SelectedFatJet_pt.size() >= 1)")
+        self.DefineAndAppend(
+            "baseline_resolved", f"(Sum(SelectedFatJet_pt > {FATJET_PT_MIN}) == 0)"
+        )
+        self.DefineAndAppend(
+            "baseline_boosted", f"(Sum(SelectedFatJet_pt > {FATJET_PT_MIN}) >= 1)"
+        )
 
         # Test boosted -> res2b -> recovery
         self.DefineAndAppend(
@@ -211,7 +222,16 @@ class DataFrameBuilderForHistograms(DataFrameBuilderBase):
         self.DefineAndAppend(
             "WhadCand_isValid", "(wjet1_isValid && wjet2_isValid) || fatwjet_isValid"
         )
-        self.DefineAndAppend("inclusive", "HbbCand_isValid && (DL || WhadCand_isValid)")
+        # Two AK4 b-jet candidates in every category and channel, also in boosted. The networks have
+        # inputs built from both candidates (DL: MT2_ll, MT2_bb, MT2_blbl1/2, min_lb_dR; SL: bjet1/2
+        # kinematics and b-tag scores, bb_*, lep1_bjets_minDr, met_bb_dphi); with one AK4 jet the second
+        # candidate is an all-zero four-vector (HH_bbWW#241). Resolved events always have two, and SL
+        # boosted_W requires two b-tagged ones. In boosted this removes the signal of m_X >~ 1.2 TeV whose
+        # b quarks merge into one AK4 jet (0 below 800 GeV) and well below 1% of the background.
+        self.DefineAndAppend(
+            "inclusive",
+            "HbbCand_isValid && bjet2_isValid && (DL || WhadCand_isValid)",
+        )
         self.DefineAndAppend(
             "boosted_H", "inclusive && (fatbjet_isValid && !fatwjet_isValid)"
         )
@@ -685,7 +705,7 @@ def defineJetSelections(df, isData, era="Run3_2023BPix"):
 
     df = df.Define(
         "LeadFatJet_Sel",
-        "SelectedFatJet_pt > 0",
+        f"SelectedFatJet_pt > {FATJET_PT_MIN}",
     )
     df = df.Define("LeadFatJet_idx", "CreateIndexes(Sum(LeadFatJet_Sel))")
     df = df.Define(
@@ -707,7 +727,7 @@ def defineJetSelections(df, isData, era="Run3_2023BPix"):
 
     df = df.Define(
         "FatBJet_Sel",
-        "SelectedFatJet_particleNetWithMass_HbbvsQCD > 0.92 && SelectedFatJet_msoftdrop > 30",
+        f"SelectedFatJet_pt > {FATJET_PT_MIN} && SelectedFatJet_particleNetWithMass_HbbvsQCD > 0.92 && SelectedFatJet_msoftdrop > 30",
     )
     df = df.Define("FatBJet_idx", "CreateIndexes(Sum(FatBJet_Sel))")
     df = df.Define(
@@ -815,7 +835,7 @@ def defineJetSelections(df, isData, era="Run3_2023BPix"):
     df = df.Define("Nfatjets", "SelectedFatJet_pt.size()")
     df = df.Define(
         "hadWcand_FatJet",
-        "SelectedFatJet_pt > 0.0 && SelectedFatJet_msoftdrop > 20.0 && SelectedFatJet_particleNetWithMass_WvsQCD > 0.1",
+        f"SelectedFatJet_pt > {FATJET_PT_MIN} && SelectedFatJet_msoftdrop > 20.0 && SelectedFatJet_particleNetWithMass_WvsQCD > 0.1",
     )
     # Create a mask removing FatJets that are chosen as the FatBJet
     df = df.Define(

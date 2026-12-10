@@ -1,69 +1,54 @@
-# HH->bbWW SL datacards, spin-2 (graviton) signal hypothesis. SKELETON, see sl_common.yaml.
+# HH->bbWW SL datacards, spin-2 (graviton) signal hypothesis.
+# Shared with sl_spin0.yaml: everything but the signals and the limit plots; the signals, with their
+# BR and theory uncertainties, and every uncertainty file of ../systematics/ are shared with the DL
+# card of this spin (DL/dl_spin2.yaml), so the two combine with correlated nuisances.
 include:
+  # settings of every card (eras, fit and plot settings)
+  - ../common.yaml
   # uncertainties shared by all cards (every file of ../systematics/)
   - ../systematics/luminosity.yaml
   - ../systematics/leptons.yaml
   - ../systematics/jets.yaml
   - ../systematics/parton_shower.yaml
+  - ../systematics/dy_reweighting.yaml
+  # SL-only uncertainties (every file of systematics/)
+  - systematics/theory.yaml
+  - systematics/normalisations.yaml
+  - systematics/fakes.yaml
   - sl_common.yaml
+  # the signals of this spin, with their uncertainties (shared with DL/dl_spin2.yaml)
+  - ../signals/spin2.yaml
 
-processes:
-  # 2L events that lose a lepton are selected too, so the 2L sample is a signal here
-  - process: GluGluToBulkGraviton_bbWW_1L_${MX}
-    hist_name: GluGluToBulkGraviton_bbWW_1L_${MX}
-    param_values: [ 250, 260, 270, 280, 300, 320, 350, 360, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900, 1000, 1100, 1200, 1300, 1400, 1500 ]
-    is_signal: true
-    allow_zero_integral: true
-  - process: GluGluToBulkGraviton_bbWW_2L_${MX}
-    hist_name: GluGluToBulkGraviton_bbWW_2L_${MX}
-    param_values: [ 250, 260, 270, 280, 300, 320, 350, 360, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900, 1000, 1100, 1200, 1300, 1400, 1500 ]
-    is_signal: true
-    allow_zero_integral: true
-  - process: GluGluToBulkGraviton_bbTauTau_${MX}
-    hist_name: GluGluToBulkGraviton_bbTauTau_${MX}
-    param_values: [ 250, 260, 270, 280, 300, 320, 350, 360, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900, 1000, 1100, 1200, 1300, 1400, 1500 ]
-    is_signal: true
-    allow_zero_integral: true
-
-uncertainties:
-  # Higgs BRs as in the DL cards (regexes: the signal names carry the resolved mass)
-  - name: BR_hbb
-    type: lnN
-    processes:
-      - ^GluGluToBulkGraviton_bbWW_1L_
-      - ^GluGluToBulkGraviton_bbWW_2L_
-      - ^GluGluToBulkGraviton_bbTauTau_
-    value: [ -0.0126, 0.0124 ]
-  - name: BR_hww
-    type: lnN
-    processes:
-      - ^GluGluToBulkGraviton_bbWW_1L_
-      - ^GluGluToBulkGraviton_bbWW_2L_
-    value: [ -0.0152, 0.0153 ]
-  - name: BR_htt
-    type: lnN
-    processes:
-      - ^GluGluToBulkGraviton_bbTauTau_
-    value: [ -0.0163, 0.0165 ]
-
-# No Run 2 SL reference in run2_external_limits.json yet (its SL entry is empty).
+# Compared with the Run 2 SL post-fit expected limit of the same spin (run2_external_limits.json;
+# pre-fit under prefit/), recomputed from the HIG-21-005 SL cards, which include a data-driven fake
+# background, as these cards do.
 limit_plots:
+  - name: spin2_sl
+    bands: true
+    datacards:
+      - { name: "Early Run 3 SL spin-2 (graviton)", glob: "*.txt" }
+    external_limits:
+      - { file: config/Datacards/run2_external_limits.json, key: "SL/spin2" }
+    plot_params: &limit_plot_style
+      xsec: pb
+      y_log: true
+      x_min: 200
+      x_max: 1600
+      y_min: 0.002
+      y_max: 1000  # the SL limit peaks at ~10 pb: below the legend at 1000, faded under it at 100
+
   - name: spin2_channels
     datacards:
       - { name: "Combined spin-2 (graviton)", glob: "*.txt" }
       - { name: "e", glob: "${ERA}/e/*.txt" }
       - { name: "#mu", glob: "${ERA}/mu/*.txt" }
-    plot_params: &limit_plot_style
-      xsec: pb
-      y_log: true
-      x_min: 200
-      x_max: 1500
-      y_min: 0.001
-      y_max: 100
+    plot_params: *limit_plot_style
+
   - name: spin2_categories
     datacards:
       - { name: "Combined spin-2 (graviton)", glob: "*.txt" }
-      - { name: "res 2b", glob: "${ERA}/categories/SR_res2b/*.txt" }
-      - { name: "recovery", glob: "${ERA}/categories/SR_recovery/*.txt" }
-      - { name: "boosted", glob: "${ERA}/categories/SR_boosted/*.txt" }
+      # each jet category (dhi combines the cards of one mass)
+      - { name: "res 2b", glob: "${ERA}/categories/*_res2b/*.txt" }
+      - { name: "recovery", glob: "${ERA}/categories/*_recovery/*.txt" }
+      - { name: "boosted", glob: "${ERA}/categories/*_boosted/*.txt" }
     plot_params: *limit_plot_style

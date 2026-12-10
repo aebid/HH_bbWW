@@ -1,8 +1,15 @@
-# Parton shower ISR/FSR (shared by all cards).
+# Parton shower ISR/FSR and top pT reweighting (shared by all cards).
 uncertainties:
-  # one nuisance each, every process and era; shape-only (acceptance), so autolnNThr may drop it
-  # where the acceptance barely moves
+  # one nuisance each, every process and era; type: shape, so autolnNThr never drops or converts them
   - name: ps_isr
     type: shape
   - name: ps_fsr
     type: shape
+  # top pT reweighting (in the nominal; Up = Down = not applied, one-sided), TT only
+  - name: CMS_bbww_top_pt
+    type: shape
+    eras:
+      - Run3_2022
+      - Run3_2022EE
+      - Run3_2023
+      - Run3_2023BPix
