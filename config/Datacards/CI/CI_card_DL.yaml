@@ -9,6 +9,8 @@ include:
   # no DY process in the CI cards: included for completeness, it applies nowhere
   - ../systematics/dy_reweighting.yaml
   - CI_common.yaml
+  # muon scale/resolution, CI only (see the file)
+  - CI_muon_scale_resolution.yaml
 model:
   parameters: [ MX ]
   param_dependent_bkg: true
