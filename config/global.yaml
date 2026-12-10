@@ -135,12 +135,21 @@ corrections: &corrections_default
     stage: AnaTuple
     apply_jet_horns_fix: true
   # AK8 jet mass scale/resolution on the DNN-regressed (ParticleNet) mass, MC only: JMAR
-  # recommendation for DNN-regressed masses, no central correction, 2% JMS and 3% JMR
-  # (Gaussian smearing up, nominal down). Mass only, pt/eta/phi kept. Corrections/fatjet_mass.py.
+  # recommendation for DNN-regressed masses, no central correction, 2% JMS and 3% JMR.
+  # JMR = hybrid smearing as for JER, around the regression target (gen top/H/W/Z mass, else
+  # gen soft-drop mass): matched jets scaled up and down, others smeared up only. Mass only,
+  # pt/eta/phi kept. Corrections/fatjet_mass.py.
   fatjet_mass:
     stage: AnaTuple
     jms: 0.02
     jmr: 0.03
+    # relative core resolution of the regressed mass (Run3_2022 NanoAOD v12, 2026-12-10):
+    # resonant from Radion M600/M1500 H jets and TT top jets, genjet from TT (1l, 2l)
+    resolution:
+      pt_edges: [ 200, 300, 400, 600 ]
+      resonant: [ 0.15, 0.11, 0.10, 0.075 ]
+      genjet: [ 0.14, 0.13, 0.11, 0.09 ]
+      min_ref_mass: 10
   btag:
     normCacheProducer: BtagShape
     stages: [ AnaTuple, HistTuple, AnalysisCache ]
