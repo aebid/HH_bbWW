@@ -2713,10 +2713,6 @@ TwoStageDNN_M300_binary:
       e: { res2b: [ -3.0, 23.5 ], recovery: [ -1.5, 23.5 ], boosted: [ -2.0, 23.5 ], other: [ -3.0, 23.5 ] }
       mu: { res2b: [ -2.5, 23.5 ], recovery: [ -1.5, 23.5 ], boosted: [ 0.0, 23.5 ], other: [ -2.5, 23.5 ] }
       other: [ -3.0, 23.5 ]
-    SR_SL_HMESBL1_m300:
-      e: { res2b: [ ], recovery: [ ], boosted: [ 0.0, 23.5 ], other: [ 0.0, 23.5 ] }
-      mu: { res2b: [ ], recovery: [ ], boosted: [ 0.5, 23.5 ], other: [ 0.5, 23.5 ] }
-      other: [ 0.0, 23.5 ]
     SR_SL_HMESBH1_m300:
       e: { res2b: [ -4.0, 23.5 ], recovery: [ ], boosted: [ -7.5, 23.5 ], other: [ -7.5, 23.5 ] }
       mu: { res2b: [ -3.5, 23.5 ], recovery: [ ], boosted: [ ], other: [ -3.5, 23.5 ] }
@@ -2730,7 +2726,6 @@ TwoStageDNN_M300_binary:
       mu: { res2b: [ -5.5, 23.5 ], recovery: [ -2.0, 23.5 ], boosted: [ -4.0, 23.5 ], other: [ -5.5, 23.5 ] }
       other: [ -7.5, 23.5 ]
     SR_SL_Fakeable_HMESub_m300: [ ]
-    SR_SL_Fakeable_HMESBL1_m300: [ ]
     SR_SL_Fakeable_HMESBH1_m300: [ ]
     SR_SL_Fakeable_HMESBH2_m300: [ ]
     SR_SL_Fakeable: [ ]
@@ -2760,10 +2755,6 @@ TwoStageDNN_M320_binary:
       e: { res2b: [ -2.5, 23.5 ], recovery: [ -2.0, 23.5 ], boosted: [ -1.0, 23.5 ], other: [ -2.5, 23.5 ] }
       mu: { res2b: [ -2.5, 23.5 ], recovery: [ -2.0, 23.5 ], boosted: [ 0.0, 23.5 ], other: [ -2.5, 23.5 ] }
       other: [ -2.5, 23.5 ]
-    SR_SL_HMESBL1_m320:
-      e: { res2b: [ -4.5, 23.5 ], recovery: [ ], boosted: [ -0.5, 23.5 ], other: [ -4.5, 23.5 ] }
-      mu: { res2b: [ -4.0, 23.5 ], recovery: [ ], boosted: [ ], other: [ -4.0, 23.5 ] }
-      other: [ -4.5, 23.5 ]
     SR_SL_HMESBH1_m320:
       e: { res2b: [ -3.0, 23.5 ], recovery: [ ], boosted: [ ], other: [ -3.0, 23.5 ] }
       mu: { res2b: [ -3.0, 23.5 ], recovery: [ ], boosted: [ ], other: [ -3.0, 23.5 ] }
@@ -2777,7 +2768,6 @@ TwoStageDNN_M320_binary:
       mu: { res2b: [ -3.5, 23.5 ], recovery: [ -2.0, 23.5 ], boosted: [ -0.5, 23.5 ], other: [ -3.5, 23.5 ] }
       other: [ -3.5, 23.5 ]
     SR_SL_Fakeable_HMESub_m320: [ ]
-    SR_SL_Fakeable_HMESBL1_m320: [ ]
     SR_SL_Fakeable_HMESBH1_m320: [ ]
     SR_SL_Fakeable_HMESBH2_m320: [ ]
     SR_SL_Fakeable: [ ]
@@ -2854,10 +2844,6 @@ TwoStageDNN_M360_binary:
       e: { res2b: [ -3.0, 23.5 ], recovery: [ -1.5, 23.5 ], boosted: [ -1.0, 23.5 ], other: [ -3.0, 23.5 ] }
       mu: { res2b: [ -3.0, 23.5 ], recovery: [ -1.0, 23.5 ], boosted: [ -1.5, 23.5 ], other: [ -3.0, 23.5 ] }
       other: [ -3.0, 23.5 ]
-    SR_SL_HMESBL2_m360:
-      e: { res2b: [ ], recovery: [ ], boosted: [ ], other: [ ] }
-      mu: { res2b: [ ], recovery: [ ], boosted: [ ], other: [ ] }
-      other: [ ]
     SR_SL_HMESBL1_m360:
       e: { res2b: [ -5.5, 23.5 ], recovery: [ ], boosted: [ -1.0, 23.5 ], other: [ -5.5, 23.5 ] }
       mu: { res2b: [ -5.0, 23.5 ], recovery: [ ], boosted: [ ], other: [ -5.0, 23.5 ] }
@@ -2875,7 +2861,6 @@ TwoStageDNN_M360_binary:
       mu: { res2b: [ -5.0, 23.5 ], recovery: [ -2.0, 23.5 ], boosted: [ -1.5, 23.5 ], other: [ -5.0, 23.5 ] }
       other: [ -5.0, 23.5 ]
     SR_SL_Fakeable_HMESub_m360: [ ]
-    SR_SL_Fakeable_HMESBL2_m360: [ ]
     SR_SL_Fakeable_HMESBL1_m360: [ ]
     SR_SL_Fakeable_HMESBH1_m360: [ ]
     SR_SL_Fakeable_HMESBH2_m360: [ ]

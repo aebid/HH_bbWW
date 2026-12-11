@@ -1,0 +1,49 @@
+# Proposed HME windows for the SL channel, DL-v2610-style method adapted to SL, version SL_v2fits_eff75 (2026-12-04).
+#
+# Definition: straight-line fits HME_cut = a + b * MX to the windows that maximise S/sqrt(B_TT) with >= 75% of the
+# category's signal, scanned on the full-resolution DeepHME_mass with 5 GeV edge steps (Run3_2022 + 2022EE + 2023 +
+# 2023BPix, spin 0 radion bbWW 1L + bbtautau, SR_SL, e + mu, weight_Central; TT = TTto2L2Nu + TTtoLNu2Q + TTto4Q).
+# Per-mass optima with the low (high) cut at 0 (2000) are left out of the low (high) fit.
+#   res2b    low  = 56.5027 + 0.723441 * MX   (fit to MX 250-1500)
+#            high = -5.0511 + 1.287429 * MX   (fit to MX 300-1200)
+#   recovery low  = 21.9383 + 0.800267 * MX   (fit to MX 250-1500)
+#            high = 91.0920 + 1.156090 * MX   (fit to MX 300-1100)
+#   boosted  low  = 5.5478 + 0.864111 * MX   (fit to MX 300-1500)
+#            high = 166.3285 + 1.003886 * MX   (fit to MX 300-1500)
+# Each cut is rounded OUTWARD to the stored DeepHME_mass grid (low cut down, high cut up). A cut at the first (last)
+# grid edge includes the underflow (overflow). Stored grid: 78 bins, 0-2000 GeV (config/plot/histograms.yaml).
+# Exact (unrounded) cuts: all_variants_windows.csv / recommended_windows.csv in the study directory.
+# Study: /eos/user/a/abolshov/CLAUDE/work/sl_hme_windows_proper/v2_fits/ (README.md, scripts/).
+fits:
+  res2b: { low: [ 56.5027, 0.723441 ], high: [ -5.0511, 1.287429 ] }
+  recovery: { low: [ 21.9383, 0.800267 ], high: [ 91.0920, 1.156090 ] }
+  boosted: { low: [ 5.5478, 0.864111 ], high: [ 166.3285, 1.003886 ] }
+# cuts[mass][category] = { DeepHME_mass: [low, high] } in GeV, on the stored grid.
+parameters: [ mass ]
+region_name: "{region}_{name}_m{mass}"
+cuts:
+  250: { res2b: { DeepHME_mass: [ 230, 320 ] }, recovery: { DeepHME_mass: [ 220, 390 ] }, boosted: { DeepHME_mass: [ 220, 420 ] } }
+  260: { res2b: { DeepHME_mass: [ 240, 330 ] }, recovery: { DeepHME_mass: [ 230, 400 ] }, boosted: { DeepHME_mass: [ 230, 430 ] } }
+  270: { res2b: { DeepHME_mass: [ 250, 350 ] }, recovery: { DeepHME_mass: [ 230, 410 ] }, boosted: { DeepHME_mass: [ 230, 440 ] } }
+  280: { res2b: { DeepHME_mass: [ 250, 360 ] }, recovery: { DeepHME_mass: [ 240, 420 ] }, boosted: { DeepHME_mass: [ 240, 450 ] } }
+  300: { res2b: { DeepHME_mass: [ 270, 390 ] }, recovery: { DeepHME_mass: [ 260, 440 ] }, boosted: { DeepHME_mass: [ 260, 470 ] } }
+  320: { res2b: { DeepHME_mass: [ 280, 410 ] }, recovery: { DeepHME_mass: [ 270, 470 ] }, boosted: { DeepHME_mass: [ 280, 490 ] } }
+  350: { res2b: { DeepHME_mass: [ 300, 450 ] }, recovery: { DeepHME_mass: [ 300, 500 ] }, boosted: { DeepHME_mass: [ 300, 520 ] } }
+  360: { res2b: { DeepHME_mass: [ 310, 460 ] }, recovery: { DeepHME_mass: [ 310, 510 ] }, boosted: { DeepHME_mass: [ 310, 530 ] } }
+  400: { res2b: { DeepHME_mass: [ 340, 510 ] }, recovery: { DeepHME_mass: [ 340, 560 ] }, boosted: { DeepHME_mass: [ 350, 570 ] } }
+  450: { res2b: { DeepHME_mass: [ 380, 580 ] }, recovery: { DeepHME_mass: [ 380, 620 ] }, boosted: { DeepHME_mass: [ 390, 620 ] } }
+  500: { res2b: { DeepHME_mass: [ 410, 640 ] }, recovery: { DeepHME_mass: [ 420, 670 ] }, boosted: { DeepHME_mass: [ 430, 670 ] } }
+  550: { res2b: { DeepHME_mass: [ 450, 725 ] }, recovery: { DeepHME_mass: [ 460, 750 ] }, boosted: { DeepHME_mass: [ 480, 725 ] } }
+  600: { res2b: { DeepHME_mass: [ 490, 775 ] }, recovery: { DeepHME_mass: [ 500, 800 ] }, boosted: { DeepHME_mass: [ 520, 775 ] } }
+  650: { res2b: { DeepHME_mass: [ 520, 850 ] }, recovery: { DeepHME_mass: [ 540, 850 ] }, boosted: { DeepHME_mass: [ 560, 825 ] } }
+  700: { res2b: { DeepHME_mass: [ 560, 900 ] }, recovery: { DeepHME_mass: [ 580, 925 ] }, boosted: { DeepHME_mass: [ 610, 875 ] } }
+  750: { res2b: { DeepHME_mass: [ 590, 975 ] }, recovery: { DeepHME_mass: [ 620, 975 ] }, boosted: { DeepHME_mass: [ 650, 925 ] } }
+  800: { res2b: { DeepHME_mass: [ 630, 1050 ] }, recovery: { DeepHME_mass: [ 660, 1050 ] }, boosted: { DeepHME_mass: [ 690, 975 ] } }
+  850: { res2b: { DeepHME_mass: [ 670, 1100 ] }, recovery: { DeepHME_mass: [ 700, 1100 ] }, boosted: { DeepHME_mass: [ 725, 1050 ] } }
+  900: { res2b: { DeepHME_mass: [ 700, 1200 ] }, recovery: { DeepHME_mass: [ 725, 1150 ] }, boosted: { DeepHME_mass: [ 775, 1100 ] } }
+  1000: { res2b: { DeepHME_mass: [ 775, 1300 ] }, recovery: { DeepHME_mass: [ 800, 1250 ] }, boosted: { DeepHME_mass: [ 850, 1200 ] } }
+  1100: { res2b: { DeepHME_mass: [ 850, 1450 ] }, recovery: { DeepHME_mass: [ 900, 1400 ] }, boosted: { DeepHME_mass: [ 950, 1300 ] } }
+  1200: { res2b: { DeepHME_mass: [ 900, 1600 ] }, recovery: { DeepHME_mass: [ 975, 1500 ] }, boosted: { DeepHME_mass: [ 1000, 1400 ] } }
+  1300: { res2b: { DeepHME_mass: [ 975, 1700 ] }, recovery: { DeepHME_mass: [ 1050, 1600 ] }, boosted: { DeepHME_mass: [ 1100, 1500 ] } }
+  1400: { res2b: { DeepHME_mass: [ 1050, 1800 ] }, recovery: { DeepHME_mass: [ 1100, 1800 ] }, boosted: { DeepHME_mass: [ 1200, 1600 ] } }
+  1500: { res2b: { DeepHME_mass: [ 1050, 1800 ] }, recovery: { DeepHME_mass: [ 1100, 1800 ] }, boosted: { DeepHME_mass: [ 1300, 1700 ] } }
