@@ -118,8 +118,22 @@ uncertainties:
   # each sample, so these are shape and acceptance effects; the cross-section uncertainties are
   # the lnN / member terms above (the signals' are in the spin cards). QCD scale: 7-point envelope (the 6 points without the
   # opposite muR, muF variations). PDF: the Hessian sum of members 1-100 around the nominal
-  # (member 0 equals it), plus alpha_s from 101/102 where the sample has them -- ST and VVV do
-  # not (4-flavour t-channel / no alpha_s weights; theirs are NaN).
+  # (member 0 equals it). alpha_s is not in it: it is alphas_shape below.
+  # alpha_s (members 101 / 102 of the PDF set, alpha_s(m_Z) -+ 0.0015): ONE nuisance, correlated
+  # over every process with these weights, as alpha_s is one parameter. Up = 102 and Down = 101 of
+  # each listed member, the others at their nominal, summed in the card background (preprocess:
+  # member_variations), so the sign of the effect is kept. Shape and acceptance only, as the PDF
+  # members (the rate part is in PDF_alphas). Not ST (4-flavour t-channel samples) or VVV: no
+  # alpha_s weights (NaN). Before the 2026-12-11 review alpha_s was added in quadrature into each
+  # pdf_shape_<process> (sign lost, decorrelated per process).
+  - name: alphas_shape
+    type: shape
+    processes: [ TT, DY, Minor ]
+    preprocess:
+      member_variations:
+        down: pdf_shape_{member}_101
+        up: pdf_shape_{member}_102
+        members: [ TT, ttV, DY_M_10to50, DY_M_50, VV, H, W ]
   - name: QCDscale_shape_TT
     type: shape
     processes: [ TT ]
@@ -129,10 +143,9 @@ uncertainties:
   - name: pdf_shape_TT
     type: shape
     processes: [ TT ]
-    members: &pdf_hessian_alphas
+    members: &pdf_hessian
       reduction: hessian
       names: { first: 1, last: 100 }
-      alpha_s: [ 101, 102 ]
   - name: QCDscale_shape_ttV
     type: shape
     processes: [ TT ]
@@ -140,7 +153,7 @@ uncertainties:
   - name: pdf_shape_ttV
     type: shape
     processes: [ TT ]
-    members: *pdf_hessian_alphas
+    members: *pdf_hessian
   - name: QCDscale_shape_DY_M_50
     type: shape
     processes: [ DY ]
@@ -148,7 +161,7 @@ uncertainties:
   - name: pdf_shape_DY_M_50
     type: shape
     processes: [ DY ]
-    members: *pdf_hessian_alphas
+    members: *pdf_hessian
   - name: QCDscale_shape_DY_M_10to50
     type: shape
     processes: [ DY ]
@@ -156,7 +169,7 @@ uncertainties:
   - name: pdf_shape_DY_M_10to50
     type: shape
     processes: [ DY ]
-    members: *pdf_hessian_alphas
+    members: *pdf_hessian
   - name: QCDscale_shape_ST
     type: shape
     processes: [ ST ]
@@ -164,9 +177,7 @@ uncertainties:
   - name: pdf_shape_ST
     type: shape
     processes: [ ST ]
-    members: &pdf_hessian
-      reduction: hessian
-      names: { first: 1, last: 100 }
+    members: *pdf_hessian
   - name: QCDscale_shape_VV
     type: shape
     processes: [ Minor ]
@@ -174,7 +185,7 @@ uncertainties:
   - name: pdf_shape_VV
     type: shape
     processes: [ Minor ]
-    members: *pdf_hessian_alphas
+    members: *pdf_hessian
   - name: QCDscale_shape_VVV
     type: shape
     processes: [ Minor ]
@@ -190,7 +201,7 @@ uncertainties:
   - name: pdf_shape_H
     type: shape
     processes: [ Minor ]
-    members: *pdf_hessian_alphas
+    members: *pdf_hessian
   - name: QCDscale_shape_W
     type: shape
     processes: [ Minor ]
@@ -198,4 +209,4 @@ uncertainties:
   - name: pdf_shape_W
     type: shape
     processes: [ Minor ]
-    members: *pdf_hessian_alphas
+    members: *pdf_hessian

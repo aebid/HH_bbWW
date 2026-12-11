@@ -18,13 +18,18 @@ Two inputs, with no overlap:
         gates: false                                       # binned, but not in the binning gates
   - a `type: shape` uncertainty entry, exactly one of:
       preprocess: { member_values: { <member>: v or [ down, up ], ... } }
+      preprocess: { member_variations: { down: <histogram>, up: <histogram>,
+                                         members: [ <member>, ... ] } }
       preprocess: { cr_tilt: <size> }
       preprocess: { dy_template: tail | fit_only }
       preprocess: { lowmass_dy: [ <factor Down>, <factor Up> ] }
     The entry's name is the nuisance written. For cr_tilt, dy_template and lowmass_dy its
     processes / channels / categories are where it is built (for dy_template and lowmass_dy:
     where the estimate replaces the MC); a member_values variation is built for its backgrounds
-    in every category, its scope only says where the datacard maker applies it. The low-mass
+    in every category, its scope only says where the datacard maker applies it. So is a
+    member_variations one: each listed member at its own variation histograms
+    <member>_<down|up with {member} = the member> (e.g. pdf_shape_{member}_101), the others at
+    their nominal, summed in the background; one nuisance, correlated over its members. The low-mass
     estimate may also go without a nuisance: then its settings say where it applies
     (categories:, optional channels:), and it enters at its nominal.
 
@@ -56,7 +61,14 @@ MOVED_BINNING_KEYS = {
 }
 
 PROCESS_KEYS = {"members", "drop", "dy_template", "lowmass_dy", "gates"}
-UNCERTAINTY_KEYS = {"member_values", "cr_tilt", "dy_template", "lowmass_dy"}
+UNCERTAINTY_KEYS = {
+    "member_values",
+    "member_variations",
+    "cr_tilt",
+    "dy_template",
+    "lowmass_dy",
+}
+MEMBER_VARIATION_KEYS = {"down", "up", "members"}
 DY_TEMPLATE_KEYS = {"share_by", "fit", "guard_sigma", "pool"}
 DY_TEMPLATE_REQUIRED = {"share_by"}
 FIT_KEYS = {"deg", "shift", "merge"}
@@ -147,6 +159,7 @@ class PreprocessModel:
     members      {background: [merged-histogram processes]}, in the card's process order
     drop         {member: {card categories}}
     member_uncs  {uncertainty: [(member, (down, up))]}
+    member_vars  {uncertainty: ({member: (down histogram suffix, up histogram suffix)})}
     cr_tilts     [(nuisance, process, size, channel patterns, {card categories})]
     templates    {(channel, card category): (mode, nuisance)}
     dy_template  the DY template settings, with `process` (the background they belong to),
@@ -178,6 +191,7 @@ class PreprocessModel:
                 self.owner[m] = b
         self._check_settings()
         self.member_uncs, self.cr_tilts, self.templates = {}, [], {}
+        self.member_vars = {}
         lowmass_entries = []
         for u in cfg.get("uncertainties") or []:
             if isinstance(u, dict) and "preprocess" in u:
@@ -367,6 +381,9 @@ class PreprocessModel:
         if key == "member_values":
             self._read_member_values(name, value, procs, what)
             return
+        if key == "member_variations":
+            self._read_member_variations(name, value, procs, what)
+            return
         # the others are computed on the summed eras: no era scope
         if u.get("eras"):
             raise PreprocessConfigError(
@@ -461,6 +478,45 @@ class PreprocessModel:
                 f"its members ({sorted(holders)})"
             )
         self.member_uncs[name] = terms
+
+    def _read_member_variations(self, name, value, procs, what):
+        what = f"{what}: member_variations"
+        if not isinstance(value, dict):
+            raise PreprocessConfigError(f"{what} must be a mapping")
+        unknown = sorted(set(value) - MEMBER_VARIATION_KEYS)
+        missing = sorted(MEMBER_VARIATION_KEYS - set(value))
+        if unknown or missing:
+            raise PreprocessConfigError(
+                f"{what}: "
+                + (f"unknown keys {unknown}; " if unknown else "")
+                + (f"missing {missing}; " if missing else "")
+                + f"allowed: {sorted(MEMBER_VARIATION_KEYS)}"
+            )
+        for d in ("down", "up"):
+            if not isinstance(value[d], str) or "{member}" not in value[d]:
+                raise PreprocessConfigError(
+                    f"{what}: {d} must be a histogram name with {{member}}"
+                )
+        members = value["members"]
+        if not isinstance(members, list) or not members:
+            raise PreprocessConfigError(f"{what}: members must be a list of members")
+        bad = [m for m in members if m not in self.owner]
+        if bad or len(set(members)) != len(members):
+            raise PreprocessConfigError(
+                f"{what}: members {bad or members} "
+                + ("are members of no background" if bad else "are listed twice")
+                + f" ({self.members})"
+            )
+        holders = {self.owner[m] for m in members}
+        if set(procs) != holders:
+            raise PreprocessConfigError(
+                f"{what}: its processes ({sorted(procs)}) must be the backgrounds holding "
+                f"its members ({sorted(holders)})"
+            )
+        self.member_vars[name] = {
+            m: tuple("_" + value[d].format(member=m) for d in ("down", "up"))
+            for m in members
+        }
 
     def _check_estimates(self, lowmass_entries):
         t = self.dy_template

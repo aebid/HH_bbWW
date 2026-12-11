@@ -255,6 +255,7 @@ class Binning:
             {}
         )  # (mass, directory, channels) -> fitted DY shape of fit-only windows
         self.member_uncs = model.member_uncs
+        self.member_vars = model.member_vars
         self.record = {}
 
     @staticmethod
@@ -529,6 +530,31 @@ class Binning:
                     continue
                 for k, direction in ((0, "Down"), (1, "Up")):
                     y = shapes[""][0] + sum(v[k] * raw[m][0] for m, v in terms)
+                    shapes[f"_{unc}_{direction}"] = (y, shapes[""][1])
+            # member_variations: the listed members at their own variation histograms, the
+            # others at their nominal (a member without MC here adds nothing either way)
+            for unc, hists in self.member_vars.items():
+                if not any(m in self.members[proc] for m in hists):
+                    continue
+                for k, direction in ((0, "Down"), (1, "Up")):
+                    y = zero
+                    for m in mc_members:
+                        if m not in hists:
+                            y = y + raw[m][0]
+                            continue
+                        name = m + hists[m][k]
+                        if name not in raw:
+                            raise RuntimeError(
+                                f"{unc}: {name} is missing in {category}; a member listed "
+                                "in member_variations needs both its histograms"
+                            )
+                        v = raw[name][0]
+                        if not np.all(np.isfinite(v)):
+                            raise RuntimeError(
+                                f"{unc}: {name} is not finite in {category}; a member "
+                                "without these variations must not be listed"
+                            )
+                        y = y + v
                     shapes[f"_{unc}_{direction}"] = (y, shapes[""][1])
             out[proc] = shapes
         for name in self.card.resolved(self.card.signals, mass):

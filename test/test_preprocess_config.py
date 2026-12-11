@@ -139,6 +139,16 @@ class DLCards(unittest.TestCase):
         self.assertEqual(m.member_uncs["QCD_scale_VV"], [("VV", (-0.03, 0.03))])
         self.assertEqual(m.member_uncs["QCD_scale_VVV"], [("VVV", (-0.1, 0.1))])
         self.assertEqual(m.member_uncs["QCD_scale_H"], [("H", (-0.093, 0.06))])
+        # alpha_s: one nuisance over the members with the weights, Up = 102, Down = 101
+        alphas = m.member_vars["alphas_shape"]
+        self.assertEqual(
+            sorted(alphas),
+            sorted(["TT", "ttV", "DY_M_10to50", "DY_M_50", "VV", "H", "W"]),
+        )
+        self.assertEqual(alphas["ttV"], ("_pdf_shape_ttV_101", "_pdf_shape_ttV_102"))
+        # the PDF Hessian sets no longer carry alpha_s
+        for u in card()["uncertainties"]:
+            self.assertNotIn("alpha_s", u.get("members") or {}, u["name"])
         # no CR tilts, no normalisation priors (2026-12-11 uncertainty review)
         self.assertEqual(m.cr_tilts, [])
         names = {u["name"] for u in card()["uncertainties"]}
@@ -264,6 +274,26 @@ class Strict(unittest.TestCase):
         cfg = card()
         entry(cfg, "QCD_scale_ST")["preprocess"] = {"member_values": {"TT": 0.1}}
         self.assertRaisesWith("its type must be shape", cfg)
+
+    def test_member_variations(self):
+        def mv(cfg):
+            return entry(cfg, "alphas_shape")["preprocess"]["member_variations"]
+
+        cfg = card()
+        del mv(cfg)["up"]
+        self.assertRaisesWith("missing ['up']", cfg)
+        cfg = card()
+        mv(cfg)["down"] = "pdf_shape_101"
+        self.assertRaisesWith("with {member}", cfg)
+        cfg = card()
+        mv(cfg)["members"] += ["tt"]
+        self.assertRaisesWith("members of no background", cfg)
+        cfg = card()
+        mv(cfg)["members"] += ["TT"]
+        self.assertRaisesWith("listed twice", cfg)
+        cfg = card()
+        mv(cfg)["members"] += ["ST"]  # ST is its own background, not in processes
+        self.assertRaisesWith("must be the backgrounds holding its members", cfg)
 
     def test_members_and_preprocess(self):
         cfg = card()

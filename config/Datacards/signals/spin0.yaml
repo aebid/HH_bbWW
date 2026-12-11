@@ -38,12 +38,25 @@ uncertainties:
       - ^GluGluToRadion_bbWW_1L_
       - ^GluGluToRadion_bbTauTau_
     value: [ -0.0127, 0.0125 ]
+  # The 2L samples (HHto2B2Vto2B2L2Nu) are inclusive bbVV: H -> WW -> 2l2nu and H -> ZZ -> 2l2nu. Their
+  # generator shares (YR4 BRs at 125.40: WW 0.2203, ZZ 0.02716; W -> l nu 0.1086, Z -> ll 0.03366,
+  # Z -> nunu 0.2000 per flavour, l = e, mu, tau) are 95.5 % WW and 4.5 % ZZ, so each BR uncertainty
+  # enters scaled by its share (BR_hww 0.955 x, BR_hzz 0.045 x). The 1L samples (jl nu) are WW only.
+  # H -> ZZ at 125.40, YR4: THU 0.98, PU(m_q) 0.97, PU(alpha_s) 0.63 %, i.e. +-1.52 %. Note: BR_hzz's
+  # +-0.07 % is below ignorelnNThr (common.yaml, 0.1 %), so the datacard maker leaves it out.
   - name: BR_hww
+    type: lnN
+    hasMultipleValues: true
+    value:
+      - processes: [ ^GluGluToRadion_bbWW_2L_ ]
+        value: [ -0.0144, 0.0145 ]
+      - processes: [ ^GluGluToRadion_bbWW_1L_ ]
+        value: [ -0.0151, 0.0152 ]
+  - name: BR_hzz
     type: lnN
     processes:
       - ^GluGluToRadion_bbWW_2L_
-      - ^GluGluToRadion_bbWW_1L_
-    value: [ -0.0151, 0.0152 ]
+    value: [ -0.0007, 0.0007 ]
   - name: BR_htt
     type: lnN
     processes:
