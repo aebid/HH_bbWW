@@ -79,10 +79,9 @@ config/Datacards/
     parton_shower.yaml        ISR, FSR
     dy_reweighting.yaml       the DY reweighting's fit statistics and model variations
   DL/systematics/           the DL-only uncertainties:
-    theory.yaml               process theory (QCD scale, PDF+alpha_s, top mass)
-    dy_template.yaml          the DY templates and the low-mass DY estimate
-    normalisations.yaml       TT/DY control-region normalisations, low-mass DY, Minor members
-    cr_shapes.yaml            the control regions' DNN-shape nuisances
+    theory.yaml               process theory (cross sections: QCD scale, PDF, alpha_s, top mass;
+                              QCD-scale / PDF shapes per process)
+    dy_template.yaml          the DY templates (the DY fit)
   DL/dl_common.yaml         the other settings the DL spin cards share: the inputs, channels,
                             categories, the preprocess step and its process model (members, drop,
                             DY estimate settings)
@@ -92,7 +91,6 @@ config/Datacards/
   SL/systematics/           the SL-only uncertainties:
     theory.yaml               DL's process theory numbers and names, for the SL backgrounds
                               (W on its own; DY split as in DL); keep the two in step
-    normalisations.yaml       TT / W+jets normalisations per jet category, DY, Minor members
     fakes.yaml                the Fakes nuisances (statistical per channel, category, era and part;
                               method per channel, category and part), as named in config/processes.yaml
   SL/sl_common.yaml         as dl_common.yaml for SL: the SR in the HME windows, no control

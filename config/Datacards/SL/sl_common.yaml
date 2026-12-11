@@ -48,9 +48,8 @@ processes:
     allow_negative_bins_within_error: true
     max_n_sigma_for_negative_bins: 2
 
-  # DY_M_10to50 + DY_M_50 (Run3_Model_DYSplit, as DL), so the DY theory nuisances are DL's. No separate
-  # low-mass DY prior (DL's CMS_bbww_norm_DY_lowmass belongs to its DY estimate): DY is 0.4-4 % of the SL
-  # SR background.
+  # DY_M_10to50 + DY_M_50 (Run3_Model_DYSplit, as DL), so the DY theory nuisances are DL's. DY is 0.4-4 %
+  # of the SL SR background.
   - process: DY
     allow_negative_bins_within_error: true
     max_n_sigma_for_negative_bins: 2

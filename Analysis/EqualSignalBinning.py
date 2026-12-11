@@ -549,7 +549,8 @@ class Binning:
 
     def lowmass_factors(self, suffixes):
         """How the low-mass estimate enters each DY variation: at its nominal, scaled by a
-        member uncertainty on the low-mass process, or 2x / 0x for its own nuisance."""
+        member uncertainty on the low-mass process, or 2x / 0x for its own nuisance (if it
+        has one)."""
         factors = {}
         lm = self.lowmass
         for s in suffixes:
@@ -559,9 +560,10 @@ class Binning:
                     if s == f"_{unc}_{direction}":
                         f += sum(v[k] for m, v in terms if m == lm["process"])
             factors[s] = f
-        down, up = lm["nuisance_factors"]
-        factors[f"_{lm['nuisance']}_Up"] = float(up)
-        factors[f"_{lm['nuisance']}_Down"] = float(down)
+        if lm["nuisance"] is not None:
+            down, up = lm["nuisance_factors"]
+            factors[f"_{lm['nuisance']}_Up"] = float(up)
+            factors[f"_{lm['nuisance']}_Down"] = float(down)
         return factors
 
     def add_cr_shape(self, per_era, channel, category):

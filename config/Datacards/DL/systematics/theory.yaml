@@ -31,7 +31,7 @@ uncertainties:
 
   # DY NNLO QCD + NLO EW, 2094.2 x 3 pb, +0.7 -1.1 %:
   # https://twiki.cern.ch/twiki/bin/viewauth/CMS/MATRIXCrossSectionsat13p6TeV
-  # DY_M_50 only: low-mass DY has its own prior (CMS_bbww_norm_DY_lowmass)
+  # DY_M_50 only (no reference for the low-mass DY cross section)
   - name: QCD_scale_DY
     type: shape
     processes: [ DY ]
@@ -52,6 +52,38 @@ uncertainties:
     processes: [ TT ]
     preprocess:
       member_values: { ttV: 0.12 }
+  # Minor backgrounds' cross sections (members of Minor; correlated between DL and SL, keep the
+  # two theory.yaml in step). VV and VVV are normalised to their NLO sample cross sections (XSDB,
+  # FLAF config/crossSections13p6TeV.yaml). References (read 2026-12-04 and 2026-12-11):
+  # - WZ 13.6 TeV, CMS arXiv:2412.02477, Table 8 (60 < m_Z < 120 GeV): MATRIX NNLO QCD 55.0
+  #   +1.2 -1.1 pb (scale), i.e. +2.2 -2.0 %; POWHEG NLO 50.5 pb +-1.1 pb (PDF, NNPDF3.1), 2.2 %.
+  # - WW 13.6 TeV, CMS arXiv:2406.05101, introduction: MATRIX v2.1.0 NNLO QCD + NLO EW
+  #   125.8 +- 3.9 pb (scale and PDF together), 3.1 %.
+  # - ZZ: no 13.6 TeV prediction found.
+  # VV: +-3 % QCD scale (covers WZ's scale and WW's scale+PDF), 2.2 % PDF+alpha_s (WZ's, in
+  # PDF_alphas).
+  - name: QCD_scale_VV
+    type: shape
+    processes: [ Minor ]
+    preprocess:
+      member_values: { VV: 0.03 }
+  # VVV 13 TeV, CMS arXiv:2006.11191, introduction: NLO WWW, WWZ, WZZ, ZZZ "with uncertainties of
+  # approximately 10%" (scale and PDF together, no split; no 13.6 TeV reference found). +-10 %,
+  # scale and PDF in one term (no PDF_alphas entry for VVV).
+  - name: QCD_scale_VVV
+    type: shape
+    processes: [ Minor ]
+    preprocess:
+      member_values: { VVV: 0.10 }
+  # Single Higgs is one merged process: ttH's QCD scale (the largest) for all of it,
+  # https://twiki.cern.ch/twiki/bin/view/LHCPhysics/LHCHWG136TeVxsec_extrap (13.6 TeV,
+  # mH = 125.38): ttH +6.0 -9.3 %, PDF+alpha_s 3.5 % (in PDF_alphas).
+  - name: QCD_scale_H
+    type: shape
+    processes: [ Minor ]
+    preprocess:
+      member_values: { H: [ -0.093, 0.06 ] }
+
   # ST: tW's (87.9 pb -+1.3 pb for m_top +-1 GeV), covering all modes (see QCD_scale_ST)
   - name: top_mass
     type: shape
@@ -60,6 +92,9 @@ uncertainties:
       member_values: { TT: [ -0.027, 0.028 ], ST: [ -0.015, 0.015 ] }
   # ST: tW's (87.9 pb +-2.4 pb, covering all modes, see QCD_scale_ST).
   # H: ttH's (https://twiki.cern.ch/twiki/bin/view/LHCPhysics/LHCHWG136TeVxsec_extrap)
+  # VV: WZ's 2.2 % (see QCD_scale_VV). W: 1 %, CMS arXiv:2503.09742 (13.6 TeV, DYTurbo NNLO+NNLL,
+  # NNPDF3.1): W+- 21.03 nb +-0.16 nb (PDF), 0.8 %, no alpha_s quoted; rounded up as DY's. VVV:
+  # in QCD_scale_VVV.
   - name: PDF_alphas
     type: shape
     processes: [ TT, ST, DY, Minor ]
@@ -71,6 +106,8 @@ uncertainties:
         DY_M_10to50: 0.01
         DY_M_50: 0.01
         H: 0.035
+        VV: 0.022
+        W: 0.01
 
   # QCD scale and PDF shapes, one nuisance each per merged-histogram process (the physics
   # model's processes, not the card's backgrounds): the merged histograms keep every member

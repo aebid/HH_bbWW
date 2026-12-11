@@ -76,6 +76,38 @@ def process(cfg, name):
     )
 
 
+def with_tilts(cfg):
+    """The cards carry no CR tilt (removed 2026-12-11); the feature stays, tested on these."""
+    cfg["uncertainties"] += [
+        {
+            "name": f"CMS_bbww_{p.lower()}cr_shape_{c}",
+            "type": "shape",
+            "processes": [p],
+            "categories": [f"{p}_{c}"],
+            "preprocess": {"cr_tilt": size},
+        }
+        for p, size in (("TT", 0.02), ("DY", 0.04))
+        for c in ("res2b", "recovery")
+    ]
+    return cfg
+
+
+def with_lowmass_nuisance(cfg):
+    """The low-mass DY estimate with a nuisance of its own (where it applies said there)."""
+    lm = process(cfg, "DY")["preprocess"]["lowmass_dy"]
+    cats = lm.pop("categories")
+    cfg["uncertainties"].append(
+        {
+            "name": "CMS_bbww_dy_lowmass",
+            "type": "shape",
+            "processes": ["DY"],
+            "categories": cats,
+            "preprocess": {"lowmass_dy": [0.0, 2.0]},
+        }
+    )
+    return cfg
+
+
 class DLCards(unittest.TestCase):
     def test_both_spins_parse(self):
         for spin in (0, 2):
@@ -103,15 +135,14 @@ class DLCards(unittest.TestCase):
         self.assertEqual(m.dropped_in("SR_recovery"), set())
         self.assertEqual(m.member_uncs["QCD_scale_TT"], [("TT", (-0.036, 0.025))])
         self.assertEqual(m.member_uncs["QCD_scale_ttV"], [("ttV", (-0.12, 0.12))])
-        self.assertEqual(len(m.member_uncs["PDF_alphas"]), 6)
-        self.assertEqual(
-            m.tilts("eE", "DY_res2b"), [("CMS_bbww_dycr_shape_res2b", "DY", 0.04)]
-        )
-        self.assertEqual(
-            m.tilts("muMu", "TT_recovery"),
-            [("CMS_bbww_ttcr_shape_recovery", "TT", 0.02)],
-        )
-        self.assertEqual(m.tilts("eE", "SR_res2b"), [])
+        self.assertEqual(len(m.member_uncs["PDF_alphas"]), 8)
+        self.assertEqual(m.member_uncs["QCD_scale_VV"], [("VV", (-0.03, 0.03))])
+        self.assertEqual(m.member_uncs["QCD_scale_VVV"], [("VVV", (-0.1, 0.1))])
+        self.assertEqual(m.member_uncs["QCD_scale_H"], [("H", (-0.093, 0.06))])
+        # no CR tilts, no normalisation priors (2026-12-11 uncertainty review)
+        self.assertEqual(m.cr_tilts, [])
+        names = {u["name"] for u in card()["uncertainties"]}
+        self.assertFalse({n for n in names if "_norm_" in n or "_shape_res2b" in n})
         self.assertEqual(len(m.templates), 7)
         self.assertEqual(
             m.template("eE", "SR_res2b"), ("tail", "CMS_bbww_dy_fit_eE_res2b")
@@ -120,6 +151,12 @@ class DLCards(unittest.TestCase):
             m.template("eMu", "SR_boosted"), ("fit_only", "CMS_bbww_dy_fit_eMu_boosted")
         )
         self.assertEqual(m.template("eMu", "SR_res2b"), (None, None))
+        self.assertTrue(m.lowmass_applies("eMu", "SR_boosted"))
+        self.assertFalse(m.lowmass_applies("eMu", "SR_recovery"))
+        # the estimate stays, without a nuisance of its own
+        self.assertIsNone(m.lowmass["nuisance"])
+        self.assertIsNone(m.lowmass["nuisance_factors"])
+        m = PreprocessModel(with_lowmass_nuisance(card()))
         self.assertTrue(m.lowmass_applies("eMu", "SR_boosted"))
         self.assertFalse(m.lowmass_applies("eMu", "SR_recovery"))
         self.assertEqual(m.lowmass["nuisance"], "CMS_bbww_dy_lowmass")
@@ -161,7 +198,15 @@ class SLCards(unittest.TestCase):
         # the DL numbers, with the SL process names
         self.assertEqual(m.member_uncs["QCD_scale_TT"], [("TT", (-0.036, 0.025))])
         self.assertEqual(m.member_uncs["QCD_scale_DY"], [("DY_M_50", (-0.011, 0.007))])
-        self.assertEqual(len(m.member_uncs["PDF_alphas"]), 6)
+        self.assertEqual(len(m.member_uncs["PDF_alphas"]), 8)
+        self.assertEqual(m.member_uncs["PDF_alphas"][-1], ("W", (-0.01, 0.01)))
+        names = {
+            u["name"]
+            for u in load_card_config(os.path.join(SL, "sl_spin0.yaml"))[
+                "uncertainties"
+            ]
+        }
+        self.assertFalse({n for n in names if "_norm_" in n})
         # no DY template, low-mass estimate or CR tilt (yet)
         self.assertEqual(m.templates, {})
         self.assertIsNone(m.lowmass)
@@ -217,9 +262,7 @@ class Strict(unittest.TestCase):
 
     def test_not_a_shape(self):
         cfg = card()
-        entry(cfg, "CMS_bbww_norm_TT_res2b")["preprocess"] = {
-            "member_values": {"TT": 0.1}
-        }
+        entry(cfg, "QCD_scale_ST")["preprocess"] = {"member_values": {"TT": 0.1}}
         self.assertRaisesWith("its type must be shape", cfg)
 
     def test_members_and_preprocess(self):
@@ -334,40 +377,54 @@ class Strict(unittest.TestCase):
 
     def test_lowmass(self):
         cfg = card()
-        cfg["uncertainties"] = [
-            u for u in cfg["uncertainties"] if u["name"] != "CMS_bbww_dy_lowmass"
-        ]
-        self.assertRaisesWith("exactly one uncertainty with", cfg)
+        del process(cfg, "DY")["preprocess"]["lowmass_dy"]["categories"]
+        self.assertRaisesWith("lowmass_dy needs categories", cfg)
         cfg = card()
+        process(cfg, "DY")["preprocess"]["lowmass_dy"]["categories"] = ["SR_boost"]
+        self.assertRaisesWith("categories must be a list of the card's", cfg)
+        cfg = with_lowmass_nuisance(card())
+        process(cfg, "DY")["preprocess"]["lowmass_dy"]["categories"] = ["SR_boosted"]
+        self.assertRaisesWith("give it in one place", cfg)
+        cfg = with_lowmass_nuisance(card())
+        cfg["uncertainties"].append(copy.deepcopy(entry(cfg, "CMS_bbww_dy_lowmass")))
+        cfg["uncertainties"][-1]["name"] = "CMS_bbww_dy_lowmass2"
+        self.assertRaisesWith("at most one uncertainty with", cfg)
+        cfg = with_lowmass_nuisance(card())
         entry(cfg, "CMS_bbww_dy_lowmass")["preprocess"]["lowmass_dy"] = 2.0
         self.assertRaisesWith("factors [Down, Up]", cfg)
-        cfg = card()
+        cfg = with_lowmass_nuisance(card())
         del process(cfg, "DY")["preprocess"]["lowmass_dy"]
         self.assertRaisesWith("no process has preprocess: lowmass_dy", cfg)
 
     def test_cr_tilt(self):
-        cfg = card()
+        cfg = with_tilts(card())
         entry(cfg, "CMS_bbww_dycr_shape_res2b")["processes"] = ["DY", "TT"]
         self.assertRaisesWith("exactly one background", cfg)
-        cfg = card()
+        cfg = with_tilts(card())
         entry(cfg, "CMS_bbww_dycr_shape_res2b")["preprocess"] = {"cr_tilt": "4%"}
         self.assertRaisesWith("must be a number", cfg)
-        cfg = card()
+        cfg = with_tilts(card())
         entry(cfg, "CMS_bbww_dycr_shape_res2b")["categories"] = ["DY_res2"]
         self.assertRaisesWith("match no card category", cfg)
 
     def test_lowmass_scope(self):
-        cfg = card()
+        cfg = with_lowmass_nuisance(card())
         entry(cfg, "CMS_bbww_dy_lowmass")["channels"] = ["eE"]
         self.assertRaisesWith("split the DY template pool", cfg)
-        cfg = card()
+        cfg = with_lowmass_nuisance(card())
         entry(cfg, "CMS_bbww_dy_lowmass")["categories"] = ["SR_boosted", "SR_recovery"]
+        self.assertRaisesWith("its own reference category", cfg)
+        cfg = card()
+        process(cfg, "DY")["preprocess"]["lowmass_dy"]["channels"] = ["eE"]
+        self.assertRaisesWith("split the DY template pool", cfg)
+        cfg = card()
+        process(cfg, "DY")["preprocess"]["lowmass_dy"]["categories"] += ["SR_recovery"]
         self.assertRaisesWith("its own reference category", cfg)
 
     def test_scope_by_card_process_name(self):
         """`processes:` names the card process, as the datacard maker matches it, also when
         its histogram name differs."""
-        cfg = card()
+        cfg = with_tilts(card())
         tt = process(cfg, "TT")
         tt["process"], tt["hist_name"] = "TTbar", "TT"
         for u in cfg["uncertainties"]:
