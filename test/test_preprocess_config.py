@@ -121,7 +121,7 @@ class DLCards(unittest.TestCase):
                 "TT": ["TT", "ttV"],
                 "DY": ["DY_M_10to50", "DY_M_50"],
                 "ST": ["ST"],
-                "Minor": ["VV", "VVV", "H", "W"],
+                "Minor": ["VV", "VVV", "ggH", "VBFH", "VH", "ttH", "W"],
             },
         )
         # no boosted control regions: the boosted category is fitted in the SR only
@@ -135,15 +135,22 @@ class DLCards(unittest.TestCase):
         self.assertEqual(m.dropped_in("SR_recovery"), set())
         self.assertEqual(m.member_uncs["QCD_scale_TT"], [("TT", (-0.036, 0.025))])
         self.assertEqual(m.member_uncs["QCD_scale_ttV"], [("ttV", (-0.12, 0.12))])
-        self.assertEqual(len(m.member_uncs["PDF_alphas"]), 8)
+        self.assertEqual(len(m.member_uncs["PDF_alphas"]), 11)
         self.assertEqual(m.member_uncs["QCD_scale_VV"], [("VV", (-0.03, 0.03))])
         self.assertEqual(m.member_uncs["QCD_scale_VVV"], [("VVV", (-0.1, 0.1))])
-        self.assertEqual(m.member_uncs["QCD_scale_H"], [("H", (-0.093, 0.06))])
+        # single H per production mode
+        self.assertEqual(m.member_uncs["QCDscale_ggH"], [("ggH", (-0.067, 0.046))])
+        self.assertEqual(m.member_uncs["QCDscale_qqH"], [("VBFH", (-0.003, 0.005))])
+        self.assertEqual(m.member_uncs["QCDscale_VH"], [("VH", (-0.017, 0.017))])
+        self.assertEqual(m.member_uncs["QCDscale_ttH"], [("ttH", (-0.093, 0.06))])
         # alpha_s: one nuisance over the members with the weights, Up = 102, Down = 101
         alphas = m.member_vars["alphas_shape"]
         self.assertEqual(
             sorted(alphas),
-            sorted(["TT", "ttV", "DY_M_10to50", "DY_M_50", "VV", "H", "W"]),
+            sorted(
+                ["TT", "ttV", "DY_M_10to50", "DY_M_50", "VV", "ggH", "VBFH", "VH"]
+                + ["ttH", "W"]
+            ),
         )
         self.assertEqual(alphas["ttV"], ("_pdf_shape_ttV_101", "_pdf_shape_ttV_102"))
         # the PDF Hessian sets no longer carry alpha_s
@@ -197,7 +204,7 @@ class SLCards(unittest.TestCase):
                 "W": ["W"],
                 "ST": ["ST"],
                 "DY": ["DY_M_10to50", "DY_M_50"],
-                "Minor": ["VV", "VVV", "H"],
+                "Minor": ["VV", "VVV", "ggH", "VBFH", "VH", "ttH"],
                 "Fakes": ["Fakes"],
             },
         )
@@ -208,8 +215,8 @@ class SLCards(unittest.TestCase):
         # the DL numbers, with the SL process names
         self.assertEqual(m.member_uncs["QCD_scale_TT"], [("TT", (-0.036, 0.025))])
         self.assertEqual(m.member_uncs["QCD_scale_DY"], [("DY_M_50", (-0.011, 0.007))])
-        self.assertEqual(len(m.member_uncs["PDF_alphas"]), 8)
-        self.assertEqual(m.member_uncs["PDF_alphas"][-1], ("W", (-0.01, 0.01)))
+        self.assertEqual(len(m.member_uncs["PDF_alphas"]), 11)
+        self.assertIn(("W", (-0.01, 0.01)), m.member_uncs["PDF_alphas"])
         names = {
             u["name"]
             for u in load_card_config(os.path.join(SL, "sl_spin0.yaml"))[
@@ -302,7 +309,7 @@ class Strict(unittest.TestCase):
 
     def test_member_processes_must_hold_the_members(self):
         cfg = card()
-        entry(cfg, "PDF_alphas")["processes"] = ["TT", "ST", "DY"]  # H is in Minor
+        entry(cfg, "PDF_alphas")["processes"] = ["TT", "ST", "DY"]  # ggH is in Minor
         self.assertRaisesWith("must be the backgrounds holding its members", cfg)
         cfg = card()
         del entry(cfg, "QCD_scale_TT")["processes"]  # all backgrounds

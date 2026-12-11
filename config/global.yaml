@@ -539,7 +539,7 @@ plot_process_groups:
   - name: "Diboson + Triboson"
     processes: [ VV, VVV ]
   - name: "Single Higgs"
-    processes: [ H ]
+    processes: [ H, ggH, VBFH, VH, ttH ]  # H: Run3_Model; by mode: Run3_Model_DYSplit
   - name: "W#rightarrow#ell#nu + Jets"
     processes: [ W ]
   - name: "DY m_{#ell#ell}#in[10,50] GeV"

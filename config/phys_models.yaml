@@ -30,10 +30,13 @@ Run3_Model:
   data: &Run3_Model_data
     - Data_Full
 
-# Run3_Model with DY split by mass for DY studies: DY_M_10to50 and DY_M_50 (the stitched M>50
-# inclusive and binned samples) are merged and plotted as two backgrounds instead of one DY.
-# The datacards keep Run3_Model's DY. Select it with `phys_model: Run3_Model_DYSplit` in a user_custom
-# file (--user-custom), under a --version of its own.
+# Run3_Model with DY split by mass: DY_M_10to50 and DY_M_50 (the stitched M>50 inclusive and
+# binned samples) are merged and plotted as two backgrounds instead of one DY; and single H split
+# by production mode (ggH, VBFH, VH, ttH), as the fit inputs need (each mode has its own cross-section
+# uncertainty, 2026-12-11 uncertainty review). The plots sum the H modes into one entry
+# (global.yaml plot_process_groups). The fit inputs (DL and SL datacards) and the control plots
+# use it. Select it with `phys_model: Run3_Model_DYSplit` in a user_custom file (--user-custom),
+# under a --version of its own.
 Run3_Model_DYSplit:
   name: "Run 3 model, DY split by mass"
   backgrounds:
@@ -45,7 +48,10 @@ Run3_Model_DYSplit:
     - VVV
     - ttV
     - W
-    - H
+    - ggH
+    - VBFH
+    - VH
+    - ttH
     - Fakes
   signals: *Run3_Model_signals
   data: *Run3_Model_data
