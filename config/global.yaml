@@ -538,6 +538,8 @@ plot_control_regions: [ TT_CR, DY_CR, CR_SL_TT, CR_SL_ST, CR_SL_WJets, CR_SL_DY,
 plot_process_groups:
   - name: "Diboson + Triboson"
     processes: [ VV, VVV ]
+  - name: "HH (SM)"
+    processes: [ HH ]
   - name: "Single Higgs"
     processes: [ H ]
   - name: "W#rightarrow#ell#nu + Jets"
@@ -601,10 +603,11 @@ histTuple_selectors:
 boosted_categories: [ ]
 
 # The AK8 Hbb tagger SF (fatjet correction) is measured on real resonant X->bb jets. It is applied
-# to the signals (process_group signals) and to the processes listed here (H->bb, Z->bb).
+# to the signals (process_group signals) and to the processes listed here (H->bb, Z->bb; HH is the
+# nonresonant SM HH background).
 # Every other process (TT, ST, DY, ...) gets SF = 1 in boosted events, with a flat uncertainty of
 # fatjet_nonres_unc (tt-pure AK8 SF measured as 1.02 +- 0.05).
-fatjet_resonant_processes: [ ggH, VBFH, VH, ttH, VV, VV_inclusive ]
+fatjet_resonant_processes: [ ggH, VBFH, VH, ttH, HH, VV, VV_inclusive ]
 fatjet_nonres_unc: 0.05
 
 

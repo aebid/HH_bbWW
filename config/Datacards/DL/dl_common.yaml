@@ -94,7 +94,7 @@ processes:
     max_n_sigma_for_negative_bins: 2
     allow_zero_integral: true
     preprocess:
-      members: [ VV, VVV, H, W ]
+      members: [ VV, VVV, H, HH, W ]
       # W is ~0 there and its heavy events break the gates (kept in recovery)
       drop:
         W: [ SR_res2b, TT_res2b, DY_res2b, SR_boosted ]

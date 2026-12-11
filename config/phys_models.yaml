@@ -18,6 +18,7 @@ Run3_Model:
     - ttV
     - W
     - H
+    - HH
     - Fakes
     # - QCD_PT
   signals: &Run3_Model_signals
@@ -46,6 +47,7 @@ Run3_Model_DYSplit:
     - ttV
     - W
     - H
+    - HH
     - Fakes
   signals: *Run3_Model_signals
   data: *Run3_Model_data

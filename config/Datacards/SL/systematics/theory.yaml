@@ -63,6 +63,7 @@ uncertainties:
       member_values: { TT: [ -0.027, 0.028 ], ST: [ -0.015, 0.015 ] }
   # ST: tW's (87.9 pb +-2.4 pb, covering all modes, see QCD_scale_ST).
   # H: ttH's (https://twiki.cern.ch/twiki/bin/view/LHCPhysics/LHCHWG136TeVxsec_extrap)
+  # HH: gg -> HH, +-3 % (LHC HH WG, see CMS_bbww_minor_norm_HH)
   # W: no value in DL either (there W is a nonprompt-lepton normalisation); here its normalisation
   # is a prior per jet category (normalisations.yaml), constrained by the SR windows alone (no control
   # region in the SL fit).
@@ -77,6 +78,7 @@ uncertainties:
         DY_M_10to50: 0.01
         DY_M_50: 0.01
         H: 0.035
+        HH: 0.03
 
   # QCD scale and PDF shapes, one nuisance each per merged-histogram process, as in DL (see
   # DL/systematics/theory.yaml): the merged histograms keep every member, the preprocess step
@@ -160,6 +162,14 @@ uncertainties:
     processes: [ Minor ]
     members: *qcd_scale_7point
   - name: pdf_shape_H
+    type: shape
+    processes: [ Minor ]
+    members: *pdf_hessian_alphas
+  - name: QCDscale_shape_HH
+    type: shape
+    processes: [ Minor ]
+    members: *qcd_scale_7point
+  - name: pdf_shape_HH
     type: shape
     processes: [ Minor ]
     members: *pdf_hessian_alphas
