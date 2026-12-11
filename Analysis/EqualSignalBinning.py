@@ -325,7 +325,9 @@ class Binning:
                     files, ch, directory, window, only=set(self.members[proc])
                 )
                 for r in raw.values():
-                    p = self.build_processes(r, category, lowmass, mass).get(proc)
+                    p = self.build_processes(
+                        r, category, lowmass, mass, nominal_only=True
+                    ).get(proc)
                     if p:
                         y, w = y + p[""][0], w + p[""][1]
             # the shape only: normalised below, and apply_template adds each channel's own yield
@@ -484,8 +486,11 @@ class Binning:
         """Inputs left out of a card category (preprocess: drop of the card's backgrounds)."""
         return self.card.model.dropped_in(category)
 
-    def build_processes(self, raw, category, lowmass, mass):
+    def build_processes(self, raw, category, lowmass, mass, nominal_only=False):
         """{output process: {suffix: (values, variances)}} of one era, suffix '' = nominal.
+
+        `nominal_only`: `raw` holds the nominals only (read with `only=`), so the
+        member_variations, which read their own histograms, are not built.
 
         With `lowmass` the low-mass member's MC is left out of its output process here (which
         keeps that member's variations, so it exists even if the member was its only one); the
@@ -534,7 +539,7 @@ class Binning:
             # member_variations: the listed members at their own variation histograms, the
             # others at their nominal (a member without MC here adds nothing either way)
             for unc, hists in self.member_vars.items():
-                if not any(m in self.members[proc] for m in hists):
+                if nominal_only or not any(m in self.members[proc] for m in hists):
                     continue
                 for k, direction in ((0, "Down"), (1, "Up")):
                     y = zero
