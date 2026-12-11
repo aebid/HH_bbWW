@@ -8,7 +8,9 @@ want_data / want_signals / GroupProcesses (Common/PlotGroups.py), and checked ag
 plots must show:
 
 - the plot settings: signals normalised to the background (signal_plot_scale: bkg), and the
-  control regions exactly TT_CR and DY_CR -- a misspelt name is an error here, not a warning;
+  control regions exactly the dilepton TT_CR and DY_CR and the single-lepton CR_SL_TT,
+  CR_SL_ST, CR_SL_WJets, CR_SL_DY, CR_SL_H and CR_SL_VV -- a misspelt name is an error here,
+  not a warning;
 - no plot group raises (malformed group, background mixed with signal, ...);
 - every background lands in a plot group, the stack sums its inputs, and the groups are
   stacked in the intended order (STACK, from the bottom);
@@ -61,7 +63,16 @@ ERAS = [
 ]
 MODELS = ["Run3_Model", "Run3_Model_DYSplit"]
 SIGNAL_REGION = "SR"
-CONTROL_REGIONS = ["TT_CR", "DY_CR"]
+CONTROL_REGIONS = [
+    "TT_CR",
+    "DY_CR",
+    "CR_SL_TT",
+    "CR_SL_ST",
+    "CR_SL_WJets",
+    "CR_SL_DY",
+    "CR_SL_H",
+    "CR_SL_VV",
+]
 # the spin-0 samples summed into one X->HH entry per mass
 RADION = ("GluGluToRadion_bbWW_2L", "GluGluToRadion_bbWW_1L", "GluGluToRadion_bbTauTau")
 # the background groups from the bottom of the stack, per DY model
