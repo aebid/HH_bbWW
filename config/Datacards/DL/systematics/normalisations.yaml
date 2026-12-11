@@ -36,6 +36,15 @@ uncertainties:
     processes: [ Minor ]
     preprocess:
       member_values: { H: [ -0.093, 0.06 ] }
+  # Nonresonant SM HH (gg -> HH, kl = 1): QCD scale + m_top of the NNLO FTapprox cross section at
+  # 13.6 TeV, 34.09 fb +5.8 -22.3 % (the kl polynomials of the LHC HH WG,
+  # https://twiki.cern.ch/twiki/bin/view/LHCPhysics/LHCHWGHH, as in inference/dhi
+  # hh_model_NNLOFix_13p6.py), +-3 % PDF+alpha_s in PDF_alphas (theory.yaml).
+  - name: CMS_bbww_minor_norm_HH
+    type: shape
+    processes: [ Minor ]
+    preprocess:
+      member_values: { HH: [ -0.223, 0.058 ] }
 
   # W+jets enters a dilepton selection through a nonprompt lepton, which MC models poorly; this is
   # a normalisation uncertainty on that, not a cross-section one. PROPOSAL, to be confirmed.

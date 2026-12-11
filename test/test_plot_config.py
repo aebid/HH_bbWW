@@ -68,6 +68,7 @@ RADION = ("GluGluToRadion_bbWW_2L", "GluGluToRadion_bbWW_1L", "GluGluToRadion_bb
 STACK = {
     "Run3_Model": [
         "Diboson + Triboson",
+        "HH (SM)",
         "Single Higgs",
         "W#rightarrow#ell#nu + Jets",
         "DY",
@@ -76,6 +77,7 @@ STACK = {
     ],
     "Run3_Model_DYSplit": [
         "Diboson + Triboson",
+        "HH (SM)",
         "Single Higgs",
         "W#rightarrow#ell#nu + Jets",
         "DY m_{#ell#ell}#in[10,50] GeV",
@@ -208,7 +210,14 @@ class PlotConfig(unittest.TestCase):
                 hists = plotted_processes(setups, channel, region, crs)
                 grouped = GroupProcesses(hists, settings["plot_process_groups"])
                 backgrounds = [e for e in grouped.values() if e[3] == "backgrounds"]
-                self.assertEqual([e[1] for e in backgrounds], STACK[model])
+                # the nonresonant SM HH background has samples only up to Run3_2023BPix
+                has_hh = any(
+                    d.get("process_name") == "HH"
+                    for s in setups
+                    for d in s.datasets.values()
+                )
+                stack = [g for g in STACK[model] if has_hh or g != "HH (SM)"]
+                self.assertEqual([e[1] for e in backgrounds], stack)
                 self.assertEqual(
                     sum(e[0].value for e in backgrounds),
                     sum(e[0].value for e in hists.values() if e[3] == "backgrounds"),

@@ -62,7 +62,7 @@ processes:
     max_n_sigma_for_negative_bins: 2
     allow_zero_integral: true
     preprocess:
-      members: [ VV, VVV, H ]
+      members: [ VV, VVV, H, HH ]
 
   # The data-driven fake-lepton background (config/processes.yaml Fakes, estimated by HistMergerTask in the
   # SR windows; zero templates in a cell without an estimate) with its four nuisance families

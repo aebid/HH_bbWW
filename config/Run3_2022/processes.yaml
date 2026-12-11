@@ -231,6 +231,16 @@ ttH:
     - TTHtoNon2B_M125
     - TTHto2B_M125
 
+# Nonresonant SM HH (gg -> HH, kl = kt = 1, c2 = 0), a background (issue #267): HH -> bbWW/bbZZ -> 2l2nu,
+# HH -> bbWW -> lnuqq and HH -> bbtautau, which do not overlap. In the datacards it is a member of Minor.
+HH:
+  name: "HH (SM)"
+  color: "kOrange+2"
+  datasets:
+    - GluGlutoHHto2B2Vto2L2Nu_kl_1p00_kt_1p00_c2_0p00
+    - GluGlutoHHto2B2WtoLNu2Q_kl_1p00_kt_1p00_c2_0p00
+    - GluGlutoHHto2B2Tau_kl_1p00_kt_1p00_c2_0p00
+
 GluGluToRadion_bbWW_2L:
   name: "GluGluToRadion_bbWW_2L"
   color: "kBlack"
