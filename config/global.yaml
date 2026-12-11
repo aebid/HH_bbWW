@@ -134,6 +134,9 @@ corrections: &corrections_default
   JER:
     stage: AnaTuple
     apply_jet_horns_fix: true
+  # MET unclustered-energy uncertainty (#221), MC only: one more pair of shifted trees,
+  # UnclusteredEnergy, from the NanoAOD PuppiMET_{pt,phi}Unclustered{Up,Down}.
+  metUnclustered: { stage: AnaTuple }
   btag:
     normCacheProducer: BtagShape
     stages: [ AnaTuple, HistTuple, AnalysisCache ]

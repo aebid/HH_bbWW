@@ -4,6 +4,7 @@ include:
   - ../systematics/luminosity.yaml
   - ../systematics/leptons.yaml
   - ../systematics/jets.yaml
+  - ../systematics/met.yaml
   - ../systematics/parton_shower.yaml
   # no DY process in the CI cards: included for completeness, it applies nowhere
   - ../systematics/dy_reweighting.yaml

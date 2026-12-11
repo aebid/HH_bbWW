@@ -9,6 +9,7 @@ include:
   - ../systematics/luminosity.yaml
   - ../systematics/leptons.yaml
   - ../systematics/jets.yaml
+  - ../systematics/met.yaml
   - ../systematics/parton_shower.yaml
   - ../systematics/dy_reweighting.yaml
   # SL-only uncertainties (every file of systematics/)

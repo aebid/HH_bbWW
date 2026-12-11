@@ -1,0 +1,19 @@
+# MET unclustered-energy scale (shared by all cards), uncorrelated between eras (#221).
+# Shape from the UnclusteredEnergy shifted trees (weights.yaml shape).
+uncertainties:
+  - name: CMS_scale_met_unclustered_2022
+    type: shape
+    eras:
+      - Run3_2022
+  - name: CMS_scale_met_unclustered_2022EE
+    type: shape
+    eras:
+      - Run3_2022EE
+  - name: CMS_scale_met_unclustered_2023
+    type: shape
+    eras:
+      - Run3_2023
+  - name: CMS_scale_met_unclustered_2023BPix
+    type: shape
+    eras:
+      - Run3_2023BPix

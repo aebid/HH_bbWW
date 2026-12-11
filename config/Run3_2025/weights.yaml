@@ -55,3 +55,5 @@ shape:
     name: CMS_res_e_{}
   ScaRe:
     name: CMS_ScaRe_mu_{}
+  UnclusteredEnergy:
+    name: CMS_scale_met_unclustered_{}

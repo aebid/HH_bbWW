@@ -119,3 +119,5 @@ shape:
     name: CMS_res_e_2022EE_{}
   ScaRe:
     name: CMS_ScaRe_mu_2022EE_{}
+  UnclusteredEnergy:
+    name: CMS_scale_met_unclustered_2022EE_{}
