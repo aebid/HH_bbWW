@@ -114,8 +114,8 @@ def GetWeight(
         # too, and the BtagShape normalisation divides it out of every event.
         weights_to_apply.append(f"{GetBtagShapeWeight()}")
     if "top_pt" in weights_this_process:
-        # stored as the Up _rel column (= SF) with central 1, see histTupleDef
-        weights_to_apply.append("weight_base_top_ptUp_rel")
+        # the normalised top pT SF on every row, see DefineTopPtFactor in histTupleDef
+        weights_to_apply.append("top_pt_factor")
     if "fatjet" in weights_this_process:
         weights_to_apply_boosted.append(f"{GetFatBtagWeight()}")
     if "dy_hhbbtautau" in weights_this_process:

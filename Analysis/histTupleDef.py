@@ -48,6 +48,98 @@ def GetDfw(df, setup, dataset_name, *, corrections, stage=None):
 
 central_df_weights_computed = False
 
+# Stats of weight_base_top_ptUp_rel / SF(genTop_pt) over the central tree of the input file,
+# booked in its event loop and read by the shifted trees (see DefineTopPtFactor).
+top_pt_norm_stats = None
+# Largest relative spread of that ratio accepted as one constant (float rounding is ~1e-7).
+top_pt_norm_tolerance = 1e-5
+
+
+def DefineTopPtFactor(df, global_params, top_pt_col, *, is_central_tree):
+    """Define top_pt_factor, the top pT SF of the nominal weight, on every row.
+
+    The anaTuple stores the SF as top_pt_col = SF(genTop_pt) * K, where
+    K = sum(genWeight) / sum(genWeight * SF) over all generated events of the dataset (the
+    anaCache denominator of the top_pt variation), so the reweighting keeps the cross
+    section. Shifted trees read this column from the central tree through the Central
+    friend. For an event that only the shift selects, the central row is a placeholder and
+    the column is 0 there (cms-flaf/HH_bbWW#270). Such rows get SF(genTop_pt) * K instead,
+    with the SF from the top_pt producer of Corrections (configured as in
+    corrections.top_pt) and K measured on the central tree of the same file, whose rows are
+    all valid. K is one constant per dataset, which is checked.
+
+    The central tree uses the stored column as it is and books the measurement of K. The
+    shifted trees are defined after the central snapshot has run, so K is known by then.
+    """
+    global top_pt_norm_stats
+    from Corrections.top_pt import TopPtCorrProducer
+
+    cfg = global_params.get("corrections", {}).get("top_pt")
+    if cfg is None:
+        raise RuntimeError(
+            f"{top_pt_col} is present, but corrections.top_pt is not configured."
+        )
+    producer = TopPtCorrProducer(
+        era=global_params["era"],
+        branch=cfg.get("branch", "TTInfo_top_pt"),
+        parameterization=cfg.get("parameterization", "data_nlo"),
+        max_pt=cfg.get("max_pt", None),
+    )
+    if not df.HasColumn(producer.branch):
+        raise RuntimeError(
+            f"{top_pt_col} is present, but the top pT branch '{producer.branch}' is not."
+        )
+    # The producer's own expressions, defined here rather than through getWeight: getWeight
+    # looks the top pT branch up in GetColumnNames(), which lists a column of the Central
+    # friend only with its "Central." prefix, so in a shifted tree it would see no top pT
+    # branch and leave the reweighting at 1.
+    sf = producer.weight_branch
+    if not df.HasColumn(sf):
+        df = df.Define(producer.pt_branch, producer._pt_expr())
+        df = df.Define(producer.sf_branch, producer._sf_expr())
+        df = df.Define(sf, f"static_cast<float>({producer._reweight_expr()})")
+    if is_central_tree:
+        top_pt_norm_stats = (
+            df.Filter(f"{sf} > 0", "top pT SF > 0, for the top pT normalisation")
+            .Define("top_pt_norm_ratio", f"static_cast<double>({top_pt_col}) / {sf}")
+            .Stats("top_pt_norm_ratio")
+        )
+        return df.Define("top_pt_factor", f"static_cast<float>({top_pt_col})")
+    if top_pt_norm_stats is None:
+        raise RuntimeError(
+            "The top pT normalisation is measured on the central tree, which must be"
+            " processed before the shifted trees."
+        )
+    stats = top_pt_norm_stats.GetValue()
+    if stats.GetN() == 0:
+        # No central row passed the selection, so K is unknown. That is an error only if a
+        # row of this tree needs it.
+        print(
+            "WARNING: no central row with a top pT SF: the top pT normalisation is unknown."
+        )
+        return df.Define(
+            "top_pt_factor",
+            f"{top_pt_col} != 0 ? static_cast<float>({top_pt_col})"
+            ' : throw std::runtime_error("top pT normalisation unknown: no central row'
+            ' with a top pT SF passed the selection")',
+        )
+    norm = stats.GetMean()
+    spread = (stats.GetMax() - stats.GetMin()) / norm
+    if spread > top_pt_norm_tolerance:
+        raise RuntimeError(
+            f"{top_pt_col} / SF({producer.branch}) is not one constant in the central tree"
+            f" (min {stats.GetMin()}, max {stats.GetMax()}). Is the file a single dataset,"
+            " and is corrections.top_pt the configuration the anaTuples were made with?"
+        )
+    print(
+        f"Top pT normalisation from the central tree: {norm:.9f} (spread {spread:.1e})"
+    )
+    return df.Define(
+        "top_pt_factor",
+        f"{top_pt_col} != 0 ? static_cast<float>({top_pt_col})"
+        f" : static_cast<float>({sf} * {norm!r})",
+    )
+
 
 def DefineWeightForHistograms(
     *,
@@ -122,15 +214,19 @@ def DefineWeightForHistograms(
                 dfw.df = dfw.df.Define(col, f"{1.0 + sign * nonres_unc}f")
     # Top pT reweighting. Corrections stores the SF only as the Up/Down _rel columns, with a
     # central of 1, and only in the samples of the top_pt correction (TT). The nominal applies
-    # the SF once. Up and Down both remove it (uncorrected weight): a one-sided uncertainty.
-    # HasColumn also finds the column in shifted trees, where it comes from the central friend.
-    top_pt_col = "weight_base_top_ptUp_rel"
+    # the SF once (top_pt_factor, see DefineTopPtFactor). Up and Down both remove it
+    # (uncorrected weight): a one-sided uncertainty.
+    weight_base_name = global_params.get("weight_base_branch", "weight_base")
+    top_pt_col = f"{weight_base_name}_top_ptUp_rel"
     if process_group != "data" and dfw.df.HasColumn(top_pt_col):
         weights_this_process.add("top_pt")
-        if not dfw.df.HasColumn("top_pt_unc_Up"):
+        if not dfw.df.HasColumn("top_pt_factor"):
+            dfw.df = DefineTopPtFactor(
+                dfw.df, global_params, top_pt_col, is_central_tree=df_is_central
+            )
             dfw.df = dfw.df.Define(
                 "top_pt_unc_Up",
-                f"{top_pt_col} != 0 ? float(1.0 / {top_pt_col}) : 0.f",
+                "top_pt_factor != 0 ? float(1.0 / top_pt_factor) : 0.f",
             )
             dfw.df = dfw.df.Define("top_pt_unc_Down", "top_pt_unc_Up")
 
