@@ -118,6 +118,8 @@ def GetWeight(
         weights_to_apply.append("weight_base_top_ptUp_rel")
     if "fatjet" in weights_this_process:
         weights_to_apply_boosted.append(f"{GetFatBtagWeight()}")
+    if "fatjet_light" in weights_this_process:
+        weights_to_apply_boosted.append("weight_FatJetLightSF_Central")
     if "dy_hhbbtautau" in weights_this_process:
         weights_to_apply.append(f"{GetDYbbtautauReweight()}")
     if "dy_hhbbww" in weights_this_process:

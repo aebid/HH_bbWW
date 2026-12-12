@@ -115,6 +115,9 @@ corrections: &corrections_default
     ana: bbWW
     tagger: particleNetWithMass_HbbvsQCD
     fatJetName: fatbjet # SelectedFatJet
+    # light-flavour mistag SF (Corrections data/AK8Jet/bbWW/ak8_light_mistag_sf_bbww.json): 1 +- 100% per pT bin,
+    # applied to every MC process (HH_bbWW#264). A DY Z-peak fit gives 1.2 +- 1.0, so no central value is measured.
+    light_mistag: true
   muScaRe: {
     stage: AnaTuple,
     mu_pt_for_ScaReApplication: "nano",

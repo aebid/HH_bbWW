@@ -106,6 +106,12 @@ def DefineWeightForHistograms(
     # the electron reconstruction SF branches exist only where ele.reco_sf is set
     if corrections.to_apply.get("ele", {}).get("reco_sf", False):
         weights_this_process.add("eleReco")
+    # The light-flavour AK8 tag SF (HH_bbWW#264) applies to light jets of every MC process,
+    # also where the Hbb SF below does not.
+    if "fatjet" in weights_this_process and corrections.to_apply["fatjet"].get(
+        "light_mistag", False
+    ):
+        weights_this_process.add("fatjet_light")
     # The AK8 Hbb SF applies to real resonant X->bb jets only (signals and the processes in
     # fatjet_resonant_processes). Other processes get SF = 1 and the flat fatjet_nonres nuisance.
     if "fatjet" in weights_this_process and not (
