@@ -131,6 +131,35 @@ uncertainties:
       - Run3_2022EE
       - Run3_2023
       - Run3_2023BPix
+  # light-flavour AK8 tag SF (#264), 1 +- 100% per AK8 pT bin, boosted only, every MC process, one nuisance per bin for all eras
+  - name: CMS_bbww_ak8_light_pt200to300
+    type: shape
+    eras:
+      - Run3_2022
+      - Run3_2022EE
+      - Run3_2023
+      - Run3_2023BPix
+  - name: CMS_bbww_ak8_light_pt300to350
+    type: shape
+    eras:
+      - Run3_2022
+      - Run3_2022EE
+      - Run3_2023
+      - Run3_2023BPix
+  - name: CMS_bbww_ak8_light_pt350to425
+    type: shape
+    eras:
+      - Run3_2022
+      - Run3_2022EE
+      - Run3_2023
+      - Run3_2023BPix
+  - name: CMS_bbww_ak8_light_pt425toInf
+    type: shape
+    eras:
+      - Run3_2022
+      - Run3_2022EE
+      - Run3_2023
+      - Run3_2023BPix
   - name: CMS_scale_j_2022
     type: shape
     eras:
