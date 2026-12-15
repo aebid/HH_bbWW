@@ -500,15 +500,14 @@ payload_producers:
       min_cap: 3
       pool_groups: [ [ e, mu ], [ eE, eMu, muMu ] ]
     # cells of the normalisation: <group>_<category>_<n> for n in range, the last one inclusive
-    # upwards (e_AK8Hbb_2: e channel, AK8Hbb and ncentralJet == 2, ..., e_AK8Hbb_8:
+    # upwards (e_boosted_2: e channel, boosted and ncentralJet == 2, ..., e_boosted_8:
     # ncentralJet >= 8); FLAF expand_bins.
     # The b-tag shape SF keeps the yield of each category: boosted and resolved do not exchange
-    # yield. The categories are defined before any AK4 b-tag, because the factor would otherwise
+    # yield. They are defined here before any AK4 b-tag, because the factor would otherwise
     # cancel the effect of the SF on the b-tag efficiency:
-    # - AK8Hbb: boosted_H and boosted_HW (all of boosted in DL);
-    # - AK8W: boosted_W before its cut on two b-tagged AK4 jets (SL only). The events that fail
-    #   the cut are in resolved;
-    # - noAK8: resolved without an AK8 W candidate, with 0, 1 or 2 b-tagged AK4 jets.
+    # - boosted: any AK8 candidate, Hbb or W. boosted_W events that fail its cut on two b-tagged
+    #   AK4 jets (SL only) belong to the analysis category resolved, but to boosted here;
+    # - resolved: no AK8 candidate, with 0, 1 or 2 b-tagged AK4 jets.
     # Events outside `inclusive` are in no analysis category and get no factor.
     bins:
       variable: ncentralJet
@@ -520,10 +519,10 @@ payload_producers:
         eMu: "channelId == static_cast<int>(Channel::eMu)"
         muMu: "channelId == static_cast<int>(Channel::muMu)"
       categories:
-        AK8Hbb: "inclusive && fatbjet_isValid"
-        AK8W: "inclusive && !fatbjet_isValid && fatwjet_isValid"
-        noAK8: "inclusive && !fatbjet_isValid && !fatwjet_isValid"
-    n_cpus: 4
+        boosted: "inclusive && (fatbjet_isValid || fatwjet_isValid)"
+        resolved: "inclusive && !fatbjet_isValid && !fatwjet_isValid"
+    # the event loop runs on one thread
+    n_cpus: 1
     max_runtime: 8.0
     cmssw_env: False
     awkward_based: True

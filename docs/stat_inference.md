@@ -242,11 +242,11 @@ era's `weights.yaml`. Two things about them are deliberate:
 `weight_bTagShape_Central`, because the boosted category uses AK4 b-tags too. The `BtagShape`
 normalisation restores the yield per channel, category and number of AK4 jets, for the nominal
 weight and every variation. The categories (`payload_producers.BtagShape.bins.categories` in
-`config/global.yaml`) are `AK8Hbb`, `AK8W` and `noAK8`. They are defined before any AK4 b-tag,
-since a normalisation after a b-tag cut would cancel the effect of the SF on the b-tag
-efficiency. So these nuisances do not change the yield of `boosted_H` + `boosted_HW`, which is
-all of `boosted` in DL. They do change the yields of `res2b`, `recovery` and `boosted_W`, which
-cut on AK4 b-tags. Those totals are before the event selection and region cuts. In nearly empty
+`config/global.yaml`) are `boosted` (any AK8 candidate, Hbb or W) and `resolved` (none). They are
+defined before any AK4 b-tag, since a normalisation after a b-tag cut would cancel the effect of
+the SF on the b-tag efficiency. So these nuisances do not change the DL `boosted` yield. They do
+change the yields of `res2b`, `recovery` and, in SL, `boosted_W`, which cut on AK4 b-tags.
+Those totals are before the event selection and region cuts. In nearly empty
 cells (e.g. DY in boosted) jet bins, then channels, are merged, and as a last resort the factor
 is shared by the categories.
 
