@@ -78,6 +78,14 @@ uncertainties:
     processes: [ Minor ]
     preprocess:
       member_values: { VVV: 0.10 }
+  # W: inclusive W+- -> l nu at 13.6 TeV, DYTurbo NNLO+NNLL, 21.03 nb -0.23 +0.11 nb (scale), CMS
+  # arXiv:2503.09742 Sec. 5: -1.1 +0.5 %. An inclusive number for W + jets in the SL jet categories:
+  # the per-category W priors were removed in the 2026-12-11 review, a W fit (SL) is in preparation.
+  - name: QCD_scale_W
+    type: shape
+    processes: [ W ]
+    preprocess:
+      member_values: { W: [ -0.011, 0.005 ] }
   # Single Higgs per production mode (Run3_Model_DYSplit), QCD scale at 13.6 TeV, mH = 125.38, LHC
   # Higgs WG https://twiki.cern.ch/twiki/bin/view/LHCPhysics/LHCHWG136TeVxsec_extrap (rev. of
   # 2026-03-06, read 2026-12-11; PDF+alpha_s in PDF_alphas). One nuisance per mode, uncorrelated, with
@@ -130,9 +138,6 @@ uncertainties:
   # NNPDF3.1): W+- 21.03 nb +-0.16 nb (PDF), 0.8 %, no alpha_s quoted; rounded up as DY's. VVV:
   # in QCD_scale_VVV.
   # HH: gg -> HH, +-3 % (LHC HH WG, see QCD_scale_HH).
-  # W: no value in DL either (there W is a nonprompt-lepton normalisation); here its normalisation
-  # is a prior per jet category (normalisations.yaml), constrained by the SR windows alone (no control
-  # region in the SL fit).
   - name: PDF_alphas
     type: shape
     processes: [ TT, ST, DY, W, Minor ]

@@ -161,7 +161,8 @@ corrections: &corrections_default
     parameterization: data_nlo
   # PDF (103 members) and QCD scale (8 muR/muF points): their weights.yaml norm entries have one
   # weight per member, and HistMerger writes every member histogram per physics-model process.
-  # The datacard step reduces them to Up/Down (Hessian with alpha_s; 7-point envelope). The
+  # The datacard step reduces them to Up/Down (Hessian PDF, alpha_s from members 101 / 102 as its own nuisance; 7-point
+  # envelope). The
   # members are self-normalised, so the *_shape_* nuisances are shape + acceptance only; the
   # rates stay in the datacard lnN terms.
   pdf:

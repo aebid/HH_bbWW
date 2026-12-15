@@ -386,7 +386,10 @@ preprocess: { lowmass_dy: [ 0.0, 2.0 ] }       # the low-mass DY estimate in its
 
 The name of the entry is the nuisance written. For `cr_tilt`, `dy_template` and `lowmass_dy`
 its scope is where it is built: a DY template or the low-mass estimate is applied exactly where
-its nuisance is declared. A `member_values` variation is built in every category of the
+its nuisance is declared. The low-mass estimate can also be used without a nuisance: then its
+scope is set on the process entry, `lowmass_dy: { categories: [ ... ], channels: [ ... ] }`
+(categories required, channels optional), as DL does in `SR_boosted`; the scope is given in one
+place only. A `member_values` variation is built in every category of the
 backgrounds holding its members (and is checked by the binning gates there), and so is a
 `member_variations` one; its `categories:`
 and `channels:` only decide where the datacard maker applies it. The

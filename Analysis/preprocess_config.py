@@ -50,8 +50,7 @@ MOVED_BINNING_KEYS = {
     "backgrounds": "the card's background processes, preprocess: members",
     "drop": "the card's background processes, preprocess: drop (card categories)",
     "member_uncertainties": "the systematics entries, preprocess: member_values",
-    "control_region_shapes": "the systematics entries (DL/systematics/cr_shapes.yaml), "
-    "preprocess: cr_tilt",
+    "control_region_shapes": "the systematics entries, " "preprocess: cr_tilt",
     "dy_template": "the DY process entry (preprocess: dy_template, the settings) and the "
     "systematics entries (DL/systematics/dy_template.yaml, preprocess: dy_template: "
     "tail | fit_only)",
@@ -513,10 +512,16 @@ class PreprocessModel:
                 f"{what}: its processes ({sorted(procs)}) must be the backgrounds holding "
                 f"its members ({sorted(holders)})"
             )
-        self.member_vars[name] = {
-            m: tuple("_" + value[d].format(member=m) for d in ("down", "up"))
-            for m in members
-        }
+        try:
+            self.member_vars[name] = {
+                m: tuple("_" + value[d].format(member=m) for d in ("down", "up"))
+                for m in members
+            }
+        except (KeyError, IndexError, ValueError) as e:
+            raise PreprocessConfigError(
+                f"{what}: down / up must be histogram-name templates with {{member}} as their "
+                f"only placeholder ({value['down']!r}, {value['up']!r}: {e!r})"
+            ) from None
 
     def _check_estimates(self, lowmass_entries):
         t = self.dy_template

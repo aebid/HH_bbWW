@@ -75,6 +75,14 @@ uncertainties:
     processes: [ Minor ]
     preprocess:
       member_values: { VVV: 0.10 }
+  # W: inclusive W+- -> l nu at 13.6 TeV, DYTurbo NNLO+NNLL, 21.03 nb -0.23 +0.11 nb (scale), CMS
+  # arXiv:2503.09742 Sec. 5: -1.1 +0.5 %. An inclusive number: W enters DL through a nonprompt lepton,
+  # whose rate it does not describe (the 30 % nonprompt prior was removed in the 2026-12-11 review).
+  - name: QCD_scale_W
+    type: shape
+    processes: [ Minor ]
+    preprocess:
+      member_values: { W: [ -0.011, 0.005 ] }
   # Single Higgs per production mode (Run3_Model_DYSplit), QCD scale at 13.6 TeV, mH = 125.38, LHC
   # Higgs WG https://twiki.cern.ch/twiki/bin/view/LHCPhysics/LHCHWG136TeVxsec_extrap (rev. of
   # 2026-03-06, read 2026-12-11; PDF+alpha_s in PDF_alphas). One nuisance per mode, uncorrelated, with

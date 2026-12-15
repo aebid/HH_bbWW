@@ -605,7 +605,7 @@ class Binning:
         other, named after its uncertainty, so the gates and the writer treat it as such. It lets the binned control region's data / MC slope along the
         score be absorbed there instead of pulling the shape nuisances it shares with the SR. Each
         tilted variation is rescaled to the nominal's window total (eras summed), so it moves the
-        shape only: the yield is the normalisations' (CMS_bbww_norm_*).
+        shape only: the yield is left to the normalisation terms, if the card has any.
         """
         for name, proc, size in self.card.model.tilts(channel, category):
             self.add_tilt(per_era, name, proc, size)

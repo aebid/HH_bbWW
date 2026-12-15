@@ -139,6 +139,7 @@ class DLCards(unittest.TestCase):
         self.assertEqual(m.member_uncs["QCD_scale_VV"], [("VV", (-0.03, 0.03))])
         self.assertEqual(m.member_uncs["QCD_scale_VVV"], [("VVV", (-0.1, 0.1))])
         self.assertEqual(m.member_uncs["QCD_scale_HH"], [("HH", (-0.223, 0.058))])
+        self.assertEqual(m.member_uncs["QCD_scale_W"], [("W", (-0.011, 0.005))])
         # single H per production mode
         self.assertEqual(m.member_uncs["QCDscale_ggH"], [("ggH", (-0.067, 0.046))])
         self.assertEqual(m.member_uncs["QCDscale_qqH"], [("VBFH", (-0.003, 0.005))])
@@ -293,6 +294,10 @@ class Strict(unittest.TestCase):
         cfg = card()
         mv(cfg)["down"] = "pdf_shape_101"
         self.assertRaisesWith("with {member}", cfg)
+        for bad in ("pdf_shape_{member}_{n}", "pdf_shape_{member}_{0}", "{member}_{"):
+            cfg = card()
+            mv(cfg)["up"] = bad
+            self.assertRaisesWith("only placeholder", cfg)
         cfg = card()
         mv(cfg)["members"] += ["tt"]
         self.assertRaisesWith("members of no background", cfg)
