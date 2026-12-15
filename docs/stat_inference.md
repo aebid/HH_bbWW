@@ -238,14 +238,17 @@ The BTV shape calibration contributes eight nuisances — `CMS_btag_LF`, `CMS_bt
 `CMS_btag_{lf,hf}stats{1,2}` and `CMS_btag_cferr{1,2}` — registered under `norm:` in each
 era's `weights.yaml`. Two things about them are deliberate:
 
-*Boosted events are excluded at weight level.* `GetWeight` in `Analysis/hh_bbww.py` folds
-`weight_bTagShape_Central` into the resolved branch only of its `boosted ? ... : ...`
-expression; boosted events carry `weight_FatJetSF_Central` instead. The variation
-expressions therefore read `(boosted ? 1.0f : weight_bTagShape_<src>{scale}_rel) *
-final_weight`, so a boosted event's varied weight equals its nominal weight and
-`DatacardMaker`'s `canIgnore` threshold drops the nuisance from boosted categories on its
-own. Do not reach for `unc_to_not_consider_boosted` for this — that mechanism is commented
-out in `FLAF/Analysis/HistMergerFromHists.py`, so no code reads the key.
+*Boosted and resolved events do not exchange yield.* Every event carries
+`weight_bTagShape_Central`, because the boosted category uses AK4 b-tags too. The `BtagShape`
+normalisation restores the yield per channel, category and number of AK4 jets, for the nominal
+weight and every variation. The categories (`payload_producers.BtagShape.bins.categories` in
+`config/global.yaml`) are `AK8Hbb`, `AK8W` and `noAK8`. They are defined before any AK4 b-tag,
+since a normalisation after a b-tag cut would cancel the effect of the SF on the b-tag
+efficiency. So these nuisances do not change the yield of `boosted_H` + `boosted_HW`, which is
+all of `boosted` in DL. They do change the yields of `res2b`, `recovery` and `boosted_W`, which
+cut on AK4 b-tags. Those totals are before the event selection and region cuts. In nearly empty
+cells (e.g. DY in boosted) jet bins, then channels, are merged, and as a last resort the factor
+is shared by the categories.
 
 *The four `*stats*` sources are decorrelated per era, the other four are not.* That
 follows the BTV prescription: `LF`, `HF` and the two `cferr` sources describe a common
@@ -298,7 +301,7 @@ Two differences from the btag block are worth knowing when reading the resulting
 nuisances rather than fixing them:
 
 - There is no renormalisation step. btagShape has `UpdateBtagWeight` restoring the
-  per-(channel, nJet) yield; the AK8 SFs have no equivalent and need none, so these
+  per-(channel, category, nJet) yield; the AK8 SFs have no equivalent and need none, so these
   nuisances legitimately carry a normalisation component.
 - `Hbb` applies only to `hadronFlavour == 5` and `Hcc` only to `== 4`
   (`FatJetCorrProvider::sourceApplies`, `Corrections/fatjet.h`). `Hcc` is therefore tiny
