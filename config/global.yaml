@@ -488,39 +488,35 @@ payload_producers:
     target_groups: [ "signals", "backgrounds" ]
     is_global: True
     columns: [ ]
-    # nJet cells are merged, per sample, channel and category, where the per-cell factor is
+    # The top nJet bin of each group is lowered, per sample, where the per-cell factor is
     # unreliable (nearly cancelling NLO weights, cms-flaf/HH_bbWW#218): every cell must have a
     # factor in [1/3, 3] and keep N_eff(S1)/N_eff(S0) >= 0.25, in every tree and b-tag
-    # variation. The inclusive top bin starts at >= 3 jets or above, unless the whole range is
-    # merged. If that is not enough, the channels of a pool_groups entry are summed, then the
-    # categories of the channel. See FLAF Analysis/BtagShapeNorm.py.
+    # variation. If even >= 3 jets fails, the group gets one factor, or 1 if that one
+    # fails too. See FLAF Analysis/BtagShapeNorm.py.
     dynamic_cap:
       guard: [ 0.3333333333, 3.0 ]
       min_neff_ratio: 0.25
       min_cap: 3
-      pool_groups: [ [ e, mu ], [ eE, eMu, muMu ] ]
-    # cells of the normalisation: <group>_<category>_<n> for n in range, the last one inclusive
-    # upwards (e_boosted_2: e channel, boosted and ncentralJet == 2, ..., e_boosted_8:
-    # ncentralJet >= 8); FLAF expand_bins.
-    # The b-tag shape SF keeps the yield of each category: boosted and resolved do not exchange
-    # yield. They are defined here before any AK4 b-tag, because the factor would otherwise
-    # cancel the effect of the SF on the b-tag efficiency:
-    # - boosted: any AK8 candidate, Hbb or W. boosted_W events that fail its cut on two b-tagged
-    #   AK4 jets (SL only) belong to the analysis category resolved, but to boosted here;
-    # - resolved: no AK8 candidate, with 0, 1 or 2 b-tagged AK4 jets.
-    # Events outside `inclusive` are in no analysis category and get no factor.
+    # cells of the normalisation: <group>_<n> for n in range, the last one inclusive upwards
+    # (e_boosted_2: ncentralJet == 2, ..., e_boosted_8: ncentralJet >= 8); FLAF expand_bins.
+    # Boosted (any AK8 candidate, Hbb or W) and resolved keep their own yields. They are split
+    # before any AK4 b-tag, because the factor would otherwise cancel the effect of the SF on the
+    # b-tag efficiency. SL events with an AK8 W candidate and less than two b-tagged AK4 jets are
+    # in the analysis category resolved, but in boosted here.
     bins:
       variable: ncentralJet
       range: [ 2, 8 ]
       groups:
-        e: "channelId == static_cast<int>(Channel::e)"
-        mu: "channelId == static_cast<int>(Channel::mu)"
-        eE: "channelId == static_cast<int>(Channel::eE)"
-        eMu: "channelId == static_cast<int>(Channel::eMu)"
-        muMu: "channelId == static_cast<int>(Channel::muMu)"
-      categories:
-        boosted: "inclusive && (fatbjet_isValid || fatwjet_isValid)"
-        resolved: "inclusive && !fatbjet_isValid && !fatwjet_isValid"
+        e_boosted: "channelId == static_cast<int>(Channel::e) && inclusive && (fatbjet_isValid || fatwjet_isValid)"
+        e_resolved: "channelId == static_cast<int>(Channel::e) && inclusive && !(fatbjet_isValid || fatwjet_isValid)"
+        mu_boosted: "channelId == static_cast<int>(Channel::mu) && inclusive && (fatbjet_isValid || fatwjet_isValid)"
+        mu_resolved: "channelId == static_cast<int>(Channel::mu) && inclusive && !(fatbjet_isValid || fatwjet_isValid)"
+        eE_boosted: "channelId == static_cast<int>(Channel::eE) && inclusive && (fatbjet_isValid || fatwjet_isValid)"
+        eE_resolved: "channelId == static_cast<int>(Channel::eE) && inclusive && !(fatbjet_isValid || fatwjet_isValid)"
+        eMu_boosted: "channelId == static_cast<int>(Channel::eMu) && inclusive && (fatbjet_isValid || fatwjet_isValid)"
+        eMu_resolved: "channelId == static_cast<int>(Channel::eMu) && inclusive && !(fatbjet_isValid || fatwjet_isValid)"
+        muMu_boosted: "channelId == static_cast<int>(Channel::muMu) && inclusive && (fatbjet_isValid || fatwjet_isValid)"
+        muMu_resolved: "channelId == static_cast<int>(Channel::muMu) && inclusive && !(fatbjet_isValid || fatwjet_isValid)"
     # the event loop runs on one thread
     n_cpus: 1
     max_runtime: 8.0

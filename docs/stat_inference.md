@@ -241,14 +241,13 @@ era's `weights.yaml`. Two things about them are deliberate:
 *Boosted and resolved events do not exchange yield.* Every event carries
 `weight_bTagShape_Central`, because the boosted category uses AK4 b-tags too. The `BtagShape`
 normalisation restores the yield per channel, category and number of AK4 jets, for the nominal
-weight and every variation. The categories (`payload_producers.BtagShape.bins.categories` in
+weight and every variation. The categories (`payload_producers.BtagShape.bins` in
 `config/global.yaml`) are `boosted` (any AK8 candidate, Hbb or W) and `resolved` (none). They are
 defined before any AK4 b-tag, since a normalisation after a b-tag cut would cancel the effect of
 the SF on the b-tag efficiency. So these nuisances do not change the DL `boosted` yield. They do
 change the yields of `res2b`, `recovery` and, in SL, `boosted_W`, which cut on AK4 b-tags.
-Those totals are before the event selection and region cuts. In nearly empty
-cells (e.g. DY in boosted) jet bins, then channels, are merged, and as a last resort the factor
-is shared by the categories.
+Those totals are before the event selection and region cuts. A few nearly
+empty samples (e.g. DY in DL boosted) have no reliable factor and get 1.
 
 *The four `*stats*` sources are decorrelated per era, the other four are not.* That
 follows the BTV prescription: `LF`, `HF` and the two `cferr` sources describe a common
