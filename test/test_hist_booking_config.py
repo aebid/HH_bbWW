@@ -23,12 +23,16 @@ if repo not in sys.path:
 from Analysis import hist_booking as HB  # noqa: E402
 
 SL_FLAVOUR = "Signal_Extraction_SL_window"
+CR_REGIONS = tuple(
+    f"CR_SL_{c}{suffix}"
+    for suffix in ("", "_Fakeable")
+    for c in ("TT", "ST", "WJets", "DY", "H", "VV")
+)  # the control regions and their anti-isolated counterparts
 SB_REGIONS = (
     "SR_SL",
     "SR_SL_Fakeable",
-)  # the fake-estimate regions: window and sidebands
-CR_REGIONS = tuple(f"CR_SL_{c}" for c in ("TT", "ST", "WJets", "DY", "H", "VV"))
-WINDOW_REGIONS = SB_REGIONS + CR_REGIONS
+) + CR_REGIONS  # every SL region: window and sidebands
+WINDOW_REGIONS = SB_REGIONS
 SB_LABELS = ("L2", "L1", "H1", "H2")
 # a sub-region name the datacard tools map to its base region (Analysis/EqualSignalBinning.py)
 WINDOW_REGION = re.compile(r"_[A-Za-z0-9]+_m[0-9]+$")
@@ -126,11 +130,6 @@ class SingleLeptonWindows(unittest.TestCase):
         for mass in masses:
             for reg in WINDOW_REGIONS:
                 self.assertTrue(self.cuts("HMESub", reg, mass), f"{reg} {mass}")
-            for reg in CR_REGIONS:
-                for lab in SB_LABELS:
-                    self.assertFalse(
-                        self.cuts("HMESB" + lab, reg, mass), f"{reg} {mass}"
-                    )
 
     def test_sidebands_next_to_the_window_on_the_grid(self):
         n_checked = 0

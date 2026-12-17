@@ -112,12 +112,14 @@ corrections: &corrections_default
   ele: { stages: [ HistTuple, AnalysisCache ], reco_sf: true }
   fatjet:
     stages: [ HistTuple, AnalysisCache ] # AnaTuple
-    ana: bbWW
-    tagger: particleNetWithMass_HbbvsQCD
-    fatJetName: fatbjet # SelectedFatJet
     # light-flavour mistag SF (Corrections data/AK8Jet/bbWW/ak8_light_mistag_sf_bbww.json): 1 +- 100% per pT bin,
     # applied to every MC process (HH_bbWW#264). A DY Z-peak fit gives 1.2 +- 1.0, so no central value is measured.
     light_mistag: true
+    ana: bbWW
+    tagger: particleNetWithMass_HbbvsQCD
+    fatJetName: fatbjet # SelectedFatJet
+  # Muon scale/resolution uncertainty: one combined source ScaRe by default. split_scale_resolution:
+  # true gives MuScale + MuRes instead (needs matching weights.yaml and datacard names).
   muScaRe: {
     stage: AnaTuple,
     mu_pt_for_ScaReApplication: "nano",
@@ -658,6 +660,9 @@ deepTauVersion: 2p1
 met_type: "PuppiMET"
 
 histTuple_flavor: binary_DNN_outputs
+# the most sub-region (key, variable) pairs a histTuple job books (Analysis/hist_booking.py): the SL
+# HME windows and sidebands of SR_SL, CR_SL_* and their *_Fakeable book 9324
+sub_regions_max_key_vars: 10000
 
 # Clean up histTuple flavors: DNN_Training, Control_Plots, Signal_Extraction
 
@@ -1611,16 +1616,44 @@ histTuple_flavors:
     # The single-lepton inputs in HME sub-regions, without 2D histograms: the binary DNN of mass MX
     # (signal_params in histograms.yaml) is also filled, in e and mu, in the SL HME window of MX
     # (config/sub_regions/hme_SL_v2610_v2.yaml: <REG>_HMESub_m<MX>) of the single-lepton signal and
-    # control regions and of the anti-isolated SR_SL_Fakeable, and in up to two HME sidebands on each
+    # control regions and of their anti-isolated <REG>_Fakeable, and in up to two HME sidebands on each
     # side of the window (<REG>_HMESB{L2,L1,H1,H2}_m<MX>, derived from the same windows per category)
-    # of SR_SL and SR_SL_Fakeable: the inputs of the single-lepton fit and of its fake-lepton
+    # of the same regions: the inputs of the single-lepton fit and of its fake-lepton
     # estimate. No DNN cut is applied in the sub-regions. DeepHME_mass is filled in the base regions
     # only: in a sub-region it would be the base region's histogram restricted to the HME interval.
-    regions: [ SR_SL, CR_SL_TT, CR_SL_ST, CR_SL_WJets, CR_SL_DY, CR_SL_H, CR_SL_VV, SR_SL_Fakeable ]
+    regions:
+      - SR_SL
+      - CR_SL_TT
+      - CR_SL_ST
+      - CR_SL_WJets
+      - CR_SL_DY
+      - CR_SL_H
+      - CR_SL_VV
+      - SR_SL_Fakeable
+      - CR_SL_TT_Fakeable
+      - CR_SL_ST_Fakeable
+      - CR_SL_WJets_Fakeable
+      - CR_SL_DY_Fakeable
+      - CR_SL_H_Fakeable
+      - CR_SL_VV_Fakeable
     sub_regions:
       - name: HMESub
         cuts: config/sub_regions/hme_SL_v2610_v2.yaml
-        regions: [ SR_SL, CR_SL_TT, CR_SL_ST, CR_SL_WJets, CR_SL_DY, CR_SL_H, CR_SL_VV, SR_SL_Fakeable ]
+        regions:
+          - SR_SL
+          - CR_SL_TT
+          - CR_SL_ST
+          - CR_SL_WJets
+          - CR_SL_DY
+          - CR_SL_H
+          - CR_SL_VV
+          - SR_SL_Fakeable
+          - CR_SL_TT_Fakeable
+          - CR_SL_ST_Fakeable
+          - CR_SL_WJets_Fakeable
+          - CR_SL_DY_Fakeable
+          - CR_SL_H_Fakeable
+          - CR_SL_VV_Fakeable
         points: all
         channels: [ e, mu ]
         variables: [ "TwoStageDNN_M{mass}_binary" ]
@@ -1628,7 +1661,21 @@ histTuple_flavors:
       # previous one; a side keeps those within [240, 2000] GeV, 240 GeV being the DeepHME turn-on.
       - name: HMESB
         cuts: config/sub_regions/hme_SL_v2610_v2.yaml
-        regions: [ SR_SL, SR_SL_Fakeable ]
+        regions:
+          - SR_SL
+          - CR_SL_TT
+          - CR_SL_ST
+          - CR_SL_WJets
+          - CR_SL_DY
+          - CR_SL_H
+          - CR_SL_VV
+          - SR_SL_Fakeable
+          - CR_SL_TT_Fakeable
+          - CR_SL_ST_Fakeable
+          - CR_SL_WJets_Fakeable
+          - CR_SL_DY_Fakeable
+          - CR_SL_H_Fakeable
+          - CR_SL_VV_Fakeable
         points: all
         channels: [ e, mu ]
         variables: [ "TwoStageDNN_M{mass}_binary" ]
@@ -1731,62 +1778,6 @@ histTuple_flavors:
       - lepT_mass
       - lepT_mT
       - lepT_pt
-
-  Fake_Estimation:
-    regions:
-      - SR_SL
-      - CR_SL_TT
-      - CR_SL_ST
-      - CR_SL_WJets
-      - CR_SL_DY
-      - CR_SL_H
-      - CR_SL_VV
-      - SR_SL_Fakeable
-      - CR_SL_TT_Fakeable
-      - CR_SL_ST_Fakeable
-      - CR_SL_WJets_Fakeable
-      - CR_SL_DY_Fakeable
-      - CR_SL_H_Fakeable
-      - CR_SL_VV_Fakeable
-    # DNN Outputs (Shapes)
-    fullResolution_variables: [ ]
-
-    variables:
-      - DeepHME_mass
-
-      - TwoStageDNN_M250_binary
-      - TwoStageDNN_M260_binary
-      - TwoStageDNN_M270_binary
-      - TwoStageDNN_M280_binary
-      - TwoStageDNN_M300_binary
-      - TwoStageDNN_M320_binary
-      - TwoStageDNN_M350_binary
-      - TwoStageDNN_M360_binary
-      - TwoStageDNN_M400_binary
-      - TwoStageDNN_M450_binary
-      - TwoStageDNN_M500_binary
-      - TwoStageDNN_M550_binary
-      - TwoStageDNN_M600_binary
-      - TwoStageDNN_M650_binary
-      - TwoStageDNN_M700_binary
-      - TwoStageDNN_M750_binary
-      - TwoStageDNN_M800_binary
-      - TwoStageDNN_M850_binary
-      - TwoStageDNN_M900_binary
-      - TwoStageDNN_M1000_binary
-      - TwoStageDNN_M1100_binary
-      - TwoStageDNN_M1200_binary
-      - TwoStageDNN_M1300_binary
-      - TwoStageDNN_M1400_binary
-      - TwoStageDNN_M1500_binary
-
-      - TwoStageDNN_Signal
-      - TwoStageDNN_TT
-      - TwoStageDNN_ST
-      - TwoStageDNN_WJets
-      - TwoStageDNN_DY
-      - TwoStageDNN_H
-      - TwoStageDNN_VV
 
 StatInference:
   # The cards to build, by name: each gets its own datacards, limits and plots, under
