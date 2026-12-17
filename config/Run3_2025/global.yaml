@@ -20,7 +20,10 @@ corrections:
     wantShape: false
   dy_hhbbtautau:
     stages: [ AnalysisCache, HistTuple ]
-    processes: [ DY_M_10to50, DYto2L_InclusivePlusBinned ]
+    # DYto2L_InclusivePlusBinned is now a pure sub_processes aggregator (see
+    # config/Run3_2025/processes.yaml), so no dataset's own process_name is ever that
+    # string anymore -- its 3 flavor-specific leaf processes are listed here instead.
+    processes: [ DY_M_10to50, DYto2E_M_50, DYto2Mu_M_50, DYto2Tau_M_50 ]
     njets_branch: Njets
     ntags_branch: nBTaggedJets
     pt_ll_gen: ll_pt_gen

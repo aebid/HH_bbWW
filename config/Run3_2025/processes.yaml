@@ -5,21 +5,19 @@ DY:
     - DY_M_10to50
     - DYto2L_InclusivePlusBinned
 
+# Aggregates the 3 flavor-specific sub-processes below. Each flavor is stitched
+# independently (its own single-flavor cross section over its own denominator), rather
+# than pooling all 3 flavors' statistics into one allFlavors-normalized process: the
+# pooled version apportions the combined cross section across e/mu/tau in proportion to
+# however much raw MC statistics each flavor happened to get produced with, which biases
+# flavor-exclusive channels (eMu is ~entirely DYto2Tau-sourced) whenever the 3 flavors'
+# independent productions aren't equally sized. Splitting removes that dependency: each
+# flavor's own yield is forced to exactly sigma_allFlavors/3 regardless of its statistics.
 DYto2L_InclusivePlusBinned:
-  processors: *DY_processors
-  datasets:
-    - DYto2E_M_50_amcatnloFXFX
-    - DYto2E_M_50_0J_amcatnloFXFX
-    - DYto2E_M_50_1J_amcatnloFXFX
-    - DYto2E_M_50_2J_amcatnloFXFX
-    - DYto2Mu_M_50_amcatnloFXFX
-    - DYto2Mu_M_50_0J_amcatnloFXFX
-    - DYto2Mu_M_50_1J_amcatnloFXFX
-    - DYto2Mu_M_50_2J_amcatnloFXFX
-    - DYto2Tau_M_50_amcatnloFXFX
-    - DYto2Tau_M_50_0J_amcatnloFXFX
-    - DYto2Tau_M_50_1J_amcatnloFXFX
-    - DYto2Tau_M_50_2J_amcatnloFXFX
+  sub_processes:
+    - DYto2E_M_50
+    - DYto2Mu_M_50
+    - DYto2Tau_M_50
 
 DY_M_10to50:
   name: "DY M10to50"
@@ -31,15 +29,27 @@ DY_M_10to50:
 
 DYto2E_M_50:
   processors: *DY_processors
-  datasets: [ ]
+  datasets:
+    - DYto2E_M_50_amcatnloFXFX
+    - DYto2E_M_50_0J_amcatnloFXFX
+    - DYto2E_M_50_1J_amcatnloFXFX
+    - DYto2E_M_50_2J_amcatnloFXFX
 
 DYto2Mu_M_50:
   processors: *DY_processors
-  datasets: [ ]
+  datasets:
+    - DYto2Mu_M_50_amcatnloFXFX
+    - DYto2Mu_M_50_0J_amcatnloFXFX
+    - DYto2Mu_M_50_1J_amcatnloFXFX
+    - DYto2Mu_M_50_2J_amcatnloFXFX
 
 DYto2Tau_M_50:
   processors: *DY_processors
-  datasets: [ ]
+  datasets:
+    - DYto2Tau_M_50_amcatnloFXFX
+    - DYto2Tau_M_50_0J_amcatnloFXFX
+    - DYto2Tau_M_50_1J_amcatnloFXFX
+    - DYto2Tau_M_50_2J_amcatnloFXFX
 
 DY_LO:
   datasets:
