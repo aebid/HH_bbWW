@@ -1,0 +1,163 @@
+# Generated from hme_DL_v2610.yaml with the resolved categories only (res2b, recovery), for flavours that do not
+# book boosted (user_custom_mcls_cp.yaml). The windows are identical to hme_DL_v2610.yaml.
+fits:
+  res2b:
+    low: [98.12, 0.538263]
+    high: [-18.9189, 1.378378]
+  recovery:
+    low: [98.12, 0.538263]
+    high: [-18.9189, 1.378378]
+parameters: [mass]
+region_name: '{region}_{name}_m{mass}'
+cuts:
+  250:
+    res2b:
+      DeepHME_mass: [230, 330]
+    recovery:
+      DeepHME_mass: [230, 330]
+  260:
+    res2b:
+      DeepHME_mass: [230, 340]
+    recovery:
+      DeepHME_mass: [230, 340]
+  270:
+    res2b:
+      DeepHME_mass: [240, 360]
+    recovery:
+      DeepHME_mass: [240, 360]
+  280:
+    res2b:
+      DeepHME_mass: [240, 370]
+    recovery:
+      DeepHME_mass: [240, 370]
+  300:
+    res2b:
+      DeepHME_mass: [250, 400]
+    recovery:
+      DeepHME_mass: [250, 400]
+  320:
+    res2b:
+      DeepHME_mass: [270, 430]
+    recovery:
+      DeepHME_mass: [270, 430]
+  350:
+    res2b:
+      DeepHME_mass: [280, 470]
+    recovery:
+      DeepHME_mass: [280, 470]
+  360:
+    res2b:
+      DeepHME_mass: [290, 480]
+    recovery:
+      DeepHME_mass: [290, 480]
+  400:
+    res2b:
+      DeepHME_mass: [310, 540]
+    recovery:
+      DeepHME_mass: [310, 540]
+  450:
+    res2b:
+      DeepHME_mass: [340, 610]
+    recovery:
+      DeepHME_mass: [340, 610]
+  500:
+    res2b:
+      DeepHME_mass: [360, 680]
+    recovery:
+      DeepHME_mass: [360, 680]
+  550:
+    res2b:
+      DeepHME_mass: [390, 750]
+    recovery:
+      DeepHME_mass: [390, 750]
+  600:
+    res2b:
+      DeepHME_mass: [420, 825]
+    recovery:
+      DeepHME_mass: [420, 825]
+  650:
+    res2b:
+      DeepHME_mass: [440, 900]
+    recovery:
+      DeepHME_mass: [440, 900]
+  700:
+    res2b:
+      DeepHME_mass: [470, 950]
+    recovery:
+      DeepHME_mass: [470, 950]
+  750:
+    res2b:
+      DeepHME_mass: [500, 1050]
+    recovery:
+      DeepHME_mass: [500, 1050]
+  800:
+    res2b:
+      DeepHME_mass: [520, 1100]
+    recovery:
+      DeepHME_mass: [520, 1100]
+  850:
+    res2b:
+      DeepHME_mass: [550, 1200]
+    recovery:
+      DeepHME_mass: [550, 1200]
+  900:
+    res2b:
+      DeepHME_mass: [580, 1250]
+    recovery:
+      DeepHME_mass: [580, 1250]
+  1000:
+    res2b:
+      DeepHME_mass: [630, 1400]
+    recovery:
+      DeepHME_mass: [630, 1400]
+  1100:
+    res2b:
+      DeepHME_mass: [690, 1500]
+    recovery:
+      DeepHME_mass: [690, 1500]
+  1200:
+    res2b:
+      DeepHME_mass: [725, 1700]
+    recovery:
+      DeepHME_mass: [725, 1700]
+  1300:
+    res2b:
+      DeepHME_mass: [775, 1800]
+    recovery:
+      DeepHME_mass: [775, 1800]
+  1400:
+    res2b:
+      DeepHME_mass: [850, 2000]
+    recovery:
+      DeepHME_mass: [850, 2000]
+  1500:
+    res2b:
+      DeepHME_mass: [900, 2000]
+    recovery:
+      DeepHME_mass: [900, 2000]
+signal_fraction:
+  250: {res2b: 0.958, recovery: 0.858}
+  260: {res2b: 0.953, recovery: 0.85}
+  270: {res2b: 0.955, recovery: 0.87}
+  280: {res2b: 0.954, recovery: 0.864}
+  300: {res2b: 0.959, recovery: 0.875}
+  320: {res2b: 0.936, recovery: 0.832}
+  350: {res2b: 0.936, recovery: 0.84}
+  360: {res2b: 0.928, recovery: 0.815}
+  400: {res2b: 0.93, recovery: 0.812}
+  450: {res2b: 0.926, recovery: 0.806}
+  500: {res2b: 0.942, recovery: 0.83}
+  550: {res2b: 0.945, recovery: 0.839}
+  600: {res2b: 0.948, recovery: 0.847}
+  650: {res2b: 0.954, recovery: 0.869}
+  700: {res2b: 0.95, recovery: 0.866}
+  750: {res2b: 0.948, recovery: 0.873}
+  800: {res2b: 0.95, recovery: 0.882}
+  850: {res2b: 0.949, recovery: 0.891}
+  900: {res2b: 0.945, recovery: 0.892}
+  1000: {res2b: 0.948, recovery: 0.899}
+  1100: {res2b: 0.936, recovery: 0.888}
+  1200: {res2b: 0.945, recovery: 0.907}
+  1300: {res2b: 0.947, recovery: 0.907}
+  1400: {res2b: 0.959, recovery: 0.915}
+  1500: {res2b: 0.951, recovery: 0.916}

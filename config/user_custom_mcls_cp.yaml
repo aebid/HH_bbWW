@@ -24,7 +24,7 @@ histTuple_flavors:
     regions: &id001 [TT_CR, DY_CR, CR_DL_TT, CR_DL_DY, CR_DL_Other]
     sub_regions:
     - name: HMESub
-      cuts: config/sub_regions/hme_DL_v2610.yaml
+      cuts: config/sub_regions/hme_DL_v2610_resolved.yaml
       regions: *id001
       points:
       - {mass: 300}
