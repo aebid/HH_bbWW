@@ -442,7 +442,7 @@ met_phi:
 ll_mass:
   x_bins: "150|0:600"
   # one histogram serves regions with different m_ll windows: plot range per region (stored 4 GeV bins)
-  x_rebin: { SR: "20|0:80", DY_CR: "8|76:108", TT_CR: "25|100:600", other: "150|0:600" }
+  x_rebin: { SR: "20|0:80", CR_DL_TT: "20|0:80", CR_DL_DY: "20|0:80", CR_DL_Other: "20|0:80", DY_CR: "8|76:108", TT_CR: "25|100:600", other: "150|0:600" }
   x_title: "diLep mass [GeV]"
   y_title: Events
   use_log_y: False

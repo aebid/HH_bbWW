@@ -1,0 +1,166 @@
+# v2610_mcls_cp (2026-12-17): central data/MC of the DL control regions, resolved only: today's m_ll CRs (TT_CR, DY_CR)
+# vs the multiclass CRs inside m_ll < 70 (CR_DL_TT/DY/Other: same top DNN class at all 25 masses, Analysis/hh_bbww.py
+# defineDLClassRegions). NO signal region booked, so no blinded data is histogrammed. DNN scores of MX 300/450/600/800/1000
+# also in the HME window of that mass (HMESub). Run clone claude_scratch/multiclass_regions/run (branch multiclass-cr).
+fs_default: T3_US_FNALLPC:/store/user/lpcflaf/HH_bbWW/
+fs_anaTuple: T3_US_FNALLPC:/store/user/lpcflaf/HH_bbWW/
+fs_anaCacheTuple: T3_US_FNALLPC:/store/user/lpcflaf/HH_bbWW/
+fs_plots: T3_CH_CERNBOX:/store/user/daebi/HH_bbWW/
+phys_model: Run3_Model_DYSplit
+analysis_config_area: config
+histTuple_flavor: Control_Plots_mcls
+compute_unc_variations: false
+compute_unc_histograms: false
+store_noncentral: false
+channelSelection: [eE, eMu, muMu]
+categories: [res2b, recovery]
+remove_merged_inputs: false
+plot_control_regions: [TT_CR, DY_CR, CR_DL_TT, CR_DL_DY, CR_DL_Other, TT_CR_HMESub_m300, TT_CR_HMESub_m450, TT_CR_HMESub_m600, TT_CR_HMESub_m800,
+  TT_CR_HMESub_m1000, DY_CR_HMESub_m300, DY_CR_HMESub_m450, DY_CR_HMESub_m600, DY_CR_HMESub_m800, DY_CR_HMESub_m1000, CR_DL_TT_HMESub_m300, CR_DL_TT_HMESub_m450,
+  CR_DL_TT_HMESub_m600, CR_DL_TT_HMESub_m800, CR_DL_TT_HMESub_m1000, CR_DL_DY_HMESub_m300, CR_DL_DY_HMESub_m450, CR_DL_DY_HMESub_m600, CR_DL_DY_HMESub_m800,
+  CR_DL_DY_HMESub_m1000, CR_DL_Other_HMESub_m300, CR_DL_Other_HMESub_m450, CR_DL_Other_HMESub_m600, CR_DL_Other_HMESub_m800, CR_DL_Other_HMESub_m1000]
+histTuple_flavors:
+  Control_Plots_mcls:
+    regions: &id001 [TT_CR, DY_CR, CR_DL_TT, CR_DL_DY, CR_DL_Other]
+    sub_regions:
+    - name: HMESub
+      cuts: config/sub_regions/hme_DL_v2610.yaml
+      regions: *id001
+      points:
+      - {mass: 300}
+      - {mass: 450}
+      - {mass: 600}
+      - {mass: 800}
+      - {mass: 1000}
+      variables: ['DNN_M{mass}_Signal', 'DNN_M{mass}_TT', 'DNN_M{mass}_DY', 'DNN_M{mass}_Other']
+    fullResolution_variables: [lep1_pt, ll_pt]
+    variables:
+    - lep1_pt
+    - lep1_eta
+    - lep1_phi
+    - lep1_mass
+    - name: lep1_pt_vs_eta
+      vars: [lep1_pt, lep1_eta]
+      plot_task: false
+    - lep2_pt
+    - lep2_eta
+    - lep2_phi
+    - lep2_mass
+    - PuppiMET_pt
+    - PuppiMET_phi
+    - bjet1_pt
+    - bjet1_eta
+    - bjet1_phi
+    - bjet1_mass
+    - bjet1_btagPNetB
+    - bjet2_pt
+    - bjet2_eta
+    - bjet2_phi
+    - bjet2_mass
+    - bjet2_btagPNetB
+    - wjet1_pt
+    - wjet2_pt
+    - fatbjet_pt
+    - fatbjet_eta
+    - fatbjet_phi
+    - fatbjet_mass
+    - fatbjet_particleNetWithMass_HbbvsQCD
+    - fatwjet_pt
+    - bb_mass_PNetRegPtRawCorr_PNetRegPtRawCorrNeutrino
+    - bb_pt
+    - bb_mass
+    - HT
+    - ll_dR
+    - bb_dR
+    - ll_bb_dR
+    - ll_jj_dR
+    - ll_dphi
+    - met_ll_dphi
+    - met_bb_dphi
+    - MT
+    - lep1_MT
+    - lep2_MT
+    - total_MT
+    - MT2_ll
+    - MT2_bb
+    - MT2_blbl1
+    - MT2_blbl2
+    - MT2_blbl_min
+    - MT2_blbl_max
+    - MT2_blbl_dR
+    - MT2_blbl1_delta_phi
+    - MT2_blbl2_delta_phi
+    - MT2_blbl1_ptratio
+    - MT2_blbl2_ptratio
+    - ll_mass
+    - bb_CosTheta
+    - Pzeta
+    - Pzeta_visible
+    - CosThetaStar_HH
+    - HelicityCosTheta_Hbb
+    - HelicityCosTheta_HWW
+    - Phi_HH
+    - Phi1_HWW
+    - bb_dR_HbbFrame
+    - ll_dR_HWWFrame
+    - MX_reduced
+    - MET_over_sqrt_HT
+    - ll_met_MT_WithMass
+    - bbllmet_mass
+    - HT_total
+    - lb_centrality
+    - bb_btag_product
+    - min_lb_dR
+    - min_lmet_dphi
+    - fatbjet_mass_PNetCorr
+    - fatbjet_msoftdrop
+    - fatbjet_tau1
+    - fatbjet_tau2
+    - lep1_Muon_pfRelIso04_all
+    - lep2_Muon_pfRelIso04_all
+    - lep1_Electron_pfRelIso03_all
+    - lep2_Electron_pfRelIso03_all
+    - mT_fix
+    - nJet
+    - Njets
+    - nBTaggedJets
+    - ll_pt
+    - ll_pt_gen
+    - DeepHME_mass
+    - DeepHME_mass_error
+    - hadT_mass
+    - lepT_mass
+    - WW_ptToE
+    - bb_ptToE
+    - hadT_pt
+    - lepT_pt
+    - hadT_constituentPtFrac
+    - lepT_constituentPtFrac
+    - lepT_mT
+    - hadT_hadW_dR
+    - hadW_mass
+    - bb_dphi
+    - bb_deta
+    - Hbb_lepWfromH_dR
+    - lep1_bjets_minDr
+    - WW_pt
+    - DNN_M300_Signal
+    - DNN_M300_TT
+    - DNN_M300_DY
+    - DNN_M300_Other
+    - DNN_M450_Signal
+    - DNN_M450_TT
+    - DNN_M450_DY
+    - DNN_M450_Other
+    - DNN_M600_Signal
+    - DNN_M600_TT
+    - DNN_M600_DY
+    - DNN_M600_Other
+    - DNN_M800_Signal
+    - DNN_M800_TT
+    - DNN_M800_DY
+    - DNN_M800_Other
+    - DNN_M1000_Signal
+    - DNN_M1000_TT
+    - DNN_M1000_DY
+    - DNN_M1000_Other

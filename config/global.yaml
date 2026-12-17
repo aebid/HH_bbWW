@@ -541,7 +541,7 @@ custom_subcategories: [ ]
 signal_plot_scale: bkg
 # Control regions of the HistPlotTask plots: no signal overlay, and the data shown even for a
 # variable blinded (histograms.yaml `blind`) in the other regions.
-plot_control_regions: [ TT_CR, DY_CR, CR_SL_TT, CR_SL_ST, CR_SL_WJets, CR_SL_DY, CR_SL_H, CR_SL_VV ]
+plot_control_regions: [ TT_CR, DY_CR, CR_DL_TT, CR_DL_DY, CR_DL_Other, CR_SL_TT, CR_SL_ST, CR_SL_WJets, CR_SL_DY, CR_SL_H, CR_SL_VV ]
 # The HistPlotTask plots' processes, grouped: each entry is the sum of its processes -- one
 # stack entry for backgrounds, stacked in this order from the bottom, one curve for signals.
 # color: its first process's by default. A group none of whose processes is in the physics model
