@@ -79,10 +79,9 @@ config/Datacards/
     parton_shower.yaml        ISR, FSR
     dy_reweighting.yaml       the DY reweighting's fit statistics and model variations
   DL/systematics/           the DL-only uncertainties:
-    theory.yaml               process theory (QCD scale, PDF+alpha_s, top mass)
-    dy_template.yaml          the DY templates and the low-mass DY estimate
-    normalisations.yaml       TT/DY control-region normalisations, low-mass DY, Minor members
-    cr_shapes.yaml            the control regions' DNN-shape nuisances
+    theory.yaml               process theory (cross sections: QCD scale, PDF, alpha_s, top mass;
+                              QCD-scale / PDF shapes per process)
+    dy_template.yaml          the DY templates (the DY fit)
   DL/dl_common.yaml         the other settings the DL spin cards share: the inputs, channels,
                             categories, the preprocess step and its process model (members, drop,
                             DY estimate settings)
@@ -92,7 +91,6 @@ config/Datacards/
   SL/systematics/           the SL-only uncertainties:
     theory.yaml               DL's process theory numbers and names, for the SL backgrounds
                               (W on its own; DY split as in DL); keep the two in step
-    normalisations.yaml       TT / W+jets normalisations per jet category, DY, Minor members
     fakes.yaml                the Fakes nuisances (statistical per channel, category, era and part;
                               method per channel, category and part), as named in config/processes.yaml
   SL/sl_common.yaml         as dl_common.yaml for SL: the SR in the HME windows, no control
@@ -329,9 +327,11 @@ The DL cards (`DL/dl_spin0.yaml` and `DL/dl_spin2.yaml`, through their shared
   with events inside the window, so there is nothing to cut here. With `windows:` in the binning
   configuration it instead cuts the windows out of the 2D `DNN_m<MX>_vs_HME` histograms;
 - carries the members of the QCD-scale and PDF uncertainties (`members:` in the cards) to the
-  final bins; the datacard maker reduces them (7-point envelope, Hessian) on the summed eras;
+  final bins; the datacard maker reduces them (7-point envelope, Hessian) on the summed eras.
+  alpha_s (PDF members 101/102) is not in the PDF Hessian sum: it is one nuisance of its own,
+  `alphas_shape`, built here (`member_variations`), correlated over the processes;
 - merges the processes into the card's backgrounds (TT, DY, ST, Minor) and writes the
-  members' theory and normalisation uncertainties, and the control regions' DNN tilts, as
+  members' theory uncertainties (and control-region DNN tilts, if a card has any) as
   shapes;
 - replaces the sparse, partly negative-weight DY MC with a smooth fit template
   (`Analysis/DYTemplate.py`) in the same-flavour resolved SR and in SR boosted. Each template
@@ -374,6 +374,11 @@ An uncertainty's `preprocess:` holds exactly one of:
 
 ```yaml
 preprocess: { member_values: { TT: 0.025, ttV: [ -0.03, 0.03 ] } }  # nominal + value x member nominal
+preprocess:                                    # the listed members at their own variation
+  member_variations:                           # histograms (<member>_pdf_shape_<member>_101 / 102),
+    { down: "pdf_shape_{member}_101",          # the others at nominal, summed: one nuisance
+      up: "pdf_shape_{member}_102",            # correlated over the members (alphas_shape)
+      members: [ TT, ttV ] }
 preprocess: { cr_tilt: 0.04 }                  # DNN tilt of its one process in its categories
 preprocess: { dy_template: tail }              # (or fit_only) the DY template in its channels and
                                                # categories; the nuisance is the template's band
@@ -383,8 +388,12 @@ preprocess: { lowmass_dy: [ 0.0, 2.0 ] }       # the low-mass DY estimate in its
 
 The name of the entry is the nuisance written. For `cr_tilt`, `dy_template` and `lowmass_dy`
 its scope is where it is built: a DY template or the low-mass estimate is applied exactly where
-its nuisance is declared. A `member_values` variation is built in every category of the
-backgrounds holding its members (and is checked by the binning gates there); its `categories:`
+its nuisance is declared. The low-mass estimate can also be used without a nuisance: then its
+scope is set on the process entry, `lowmass_dy: { categories: [ ... ], channels: [ ... ] }`
+(categories required, channels optional), as DL does in `SR_boosted`; the scope is given in one
+place only. A `member_values` variation is built in every category of the
+backgrounds holding its members (and is checked by the binning gates there), and so is a
+`member_variations` one; its `categories:`
 and `channels:` only decide where the datacard maker applies it. The
 datacard maker reads entries with `.get()` and ignores `preprocess:`. A mistyped
 `preprocess` key on an uncertainty is not silent either: the step then writes no histograms

@@ -255,6 +255,7 @@ class Binning:
             {}
         )  # (mass, directory, channels) -> fitted DY shape of fit-only windows
         self.member_uncs = model.member_uncs
+        self.member_vars = model.member_vars
         self.record = {}
 
     @staticmethod
@@ -324,7 +325,9 @@ class Binning:
                     files, ch, directory, window, only=set(self.members[proc])
                 )
                 for r in raw.values():
-                    p = self.build_processes(r, category, lowmass, mass).get(proc)
+                    p = self.build_processes(
+                        r, category, lowmass, mass, nominal_only=True
+                    ).get(proc)
                     if p:
                         y, w = y + p[""][0], w + p[""][1]
             # the shape only: normalised below, and apply_template adds each channel's own yield
@@ -483,8 +486,11 @@ class Binning:
         """Inputs left out of a card category (preprocess: drop of the card's backgrounds)."""
         return self.card.model.dropped_in(category)
 
-    def build_processes(self, raw, category, lowmass, mass):
+    def build_processes(self, raw, category, lowmass, mass, nominal_only=False):
         """{output process: {suffix: (values, variances)}} of one era, suffix '' = nominal.
+
+        `nominal_only`: `raw` holds the nominals only (read with `only=`), so the
+        member_variations, which read their own histograms, are not built.
 
         With `lowmass` the low-mass member's MC is left out of its output process here (which
         keeps that member's variations, so it exists even if the member was its only one); the
@@ -530,6 +536,31 @@ class Binning:
                 for k, direction in ((0, "Down"), (1, "Up")):
                     y = shapes[""][0] + sum(v[k] * raw[m][0] for m, v in terms)
                     shapes[f"_{unc}_{direction}"] = (y, shapes[""][1])
+            # member_variations: the listed members at their own variation histograms, the
+            # others at their nominal (a member without MC here adds nothing either way)
+            for unc, hists in self.member_vars.items():
+                if nominal_only or not any(m in self.members[proc] for m in hists):
+                    continue
+                for k, direction in ((0, "Down"), (1, "Up")):
+                    y = zero
+                    for m in mc_members:
+                        if m not in hists:
+                            y = y + raw[m][0]
+                            continue
+                        name = m + hists[m][k]
+                        if name not in raw:
+                            raise RuntimeError(
+                                f"{unc}: {name} is missing in {category}; a member listed "
+                                "in member_variations needs both its histograms"
+                            )
+                        v = raw[name][0]
+                        if not np.all(np.isfinite(v)):
+                            raise RuntimeError(
+                                f"{unc}: {name} is not finite in {category}; a member "
+                                "without these variations must not be listed"
+                            )
+                        y = y + v
+                    shapes[f"_{unc}_{direction}"] = (y, shapes[""][1])
             out[proc] = shapes
         for name in self.card.resolved(self.card.signals, mass):
             if name in raw:
@@ -549,7 +580,8 @@ class Binning:
 
     def lowmass_factors(self, suffixes):
         """How the low-mass estimate enters each DY variation: at its nominal, scaled by a
-        member uncertainty on the low-mass process, or 2x / 0x for its own nuisance."""
+        member uncertainty on the low-mass process, or 2x / 0x for its own nuisance (if it
+        has one)."""
         factors = {}
         lm = self.lowmass
         for s in suffixes:
@@ -559,9 +591,10 @@ class Binning:
                     if s == f"_{unc}_{direction}":
                         f += sum(v[k] for m, v in terms if m == lm["process"])
             factors[s] = f
-        down, up = lm["nuisance_factors"]
-        factors[f"_{lm['nuisance']}_Up"] = float(up)
-        factors[f"_{lm['nuisance']}_Down"] = float(down)
+        if lm["nuisance"] is not None:
+            down, up = lm["nuisance_factors"]
+            factors[f"_{lm['nuisance']}_Up"] = float(up)
+            factors[f"_{lm['nuisance']}_Down"] = float(down)
         return factors
 
     def add_cr_shape(self, per_era, channel, category):
@@ -572,7 +605,7 @@ class Binning:
         other, named after its uncertainty, so the gates and the writer treat it as such. It lets the binned control region's data / MC slope along the
         score be absorbed there instead of pulling the shape nuisances it shares with the SR. Each
         tilted variation is rescaled to the nominal's window total (eras summed), so it moves the
-        shape only: the yield is the normalisations' (CMS_bbww_norm_*).
+        shape only: the yield is left to the normalisation terms, if the card has any.
         """
         for name, proc, size in self.card.model.tilts(channel, category):
             self.add_tilt(per_era, name, proc, size)

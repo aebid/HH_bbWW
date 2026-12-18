@@ -112,6 +112,9 @@ corrections: &corrections_default
   ele: { stages: [ HistTuple, AnalysisCache ], reco_sf: true }
   fatjet:
     stages: [ HistTuple, AnalysisCache ] # AnaTuple
+    # light-flavour mistag SF (Corrections data/AK8Jet/bbWW/ak8_light_mistag_sf_bbww.json): 1 +- 100% per pT bin,
+    # applied to every MC process (HH_bbWW#264). A DY Z-peak fit gives 1.2 +- 1.0, so no central value is measured.
+    light_mistag: true
     ana: bbWW
     tagger: particleNetWithMass_HbbvsQCD
     fatJetName: fatbjet # SelectedFatJet
@@ -163,7 +166,8 @@ corrections: &corrections_default
     parameterization: data_nlo
   # PDF (103 members) and QCD scale (8 muR/muF points): their weights.yaml norm entries have one
   # weight per member, and HistMerger writes every member histogram per physics-model process.
-  # The datacard step reduces them to Up/Down (Hessian with alpha_s; 7-point envelope). The
+  # The datacard step reduces them to Up/Down (Hessian PDF, alpha_s from members 101 / 102 as its own nuisance; 7-point
+  # envelope). The
   # members are self-normalised, so the *_shape_* nuisances are shape + acceptance only; the
   # rates stay in the datacard lnN terms.
   pdf:
@@ -553,7 +557,7 @@ plot_process_groups:
   - name: "HH (SM)"
     processes: [ HH ]
   - name: "Single Higgs"
-    processes: [ H ]
+    processes: [ H, ggH, VBFH, VH, ttH ]  # H: Run3_Model; by mode: Run3_Model_DYSplit
   - name: "W#rightarrow#ell#nu + Jets"
     processes: [ W ]
   - name: "DY m_{#ell#ell}#in[10,50] GeV"

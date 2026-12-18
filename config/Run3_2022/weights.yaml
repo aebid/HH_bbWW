@@ -88,6 +88,24 @@ norm:
     expression: "(boosted ? fatjet_nonres_{scale} : 1.0f) * final_weight"
     name: CMS_bbww_ak8_nonres_{}
     requires: fatjet_nonres
+  # light-flavour (hadronFlavour not 4 or 5) AK8 tag SF, every MC process: 1 +- 100% per pT bin, one nuisance
+  # per bin (200-300, 300-350, 350-425, >425 GeV), correlated over eras (HH_bbWW#264)
+  fatJetSF_light_pt200to300:
+    expression: "(boosted ? weight_FatJetLightSF_light_pt200to300{scale}_rel : 1.0f) * final_weight"
+    name: CMS_bbww_ak8_light_pt200to300_{}
+    requires: fatjet_light
+  fatJetSF_light_pt300to350:
+    expression: "(boosted ? weight_FatJetLightSF_light_pt300to350{scale}_rel : 1.0f) * final_weight"
+    name: CMS_bbww_ak8_light_pt300to350_{}
+    requires: fatjet_light
+  fatJetSF_light_pt350to425:
+    expression: "(boosted ? weight_FatJetLightSF_light_pt350to425{scale}_rel : 1.0f) * final_weight"
+    name: CMS_bbww_ak8_light_pt350to425_{}
+    requires: fatjet_light
+  fatJetSF_light_pt425toInf:
+    expression: "(boosted ? weight_FatJetLightSF_light_pt425toInf{scale}_rel : 1.0f) * final_weight"
+    name: CMS_bbww_ak8_light_pt425toInf_{}
+    requires: fatjet_light
   # top pT reweighting is in the nominal; Up and Down both remove it (one-sided)
   TopPt:
     expression: top_pt_unc_{scale} * final_weight

@@ -80,21 +80,22 @@ processes:
         fit: { deg: 3, shift: 1.0, merge: true }
         guard_sigma: 3.0
         pool: [ [ eE, muMu ], [ eMu ] ]
-      # Low-mass DY where its nuisance applies (SR boosted, systematics/dy_template.yaml),
-      # estimated from the `reference` jet category of the same region:
+      # Low-mass DY in `categories` (SR boosted, where its MC is a few events), estimated from
+      # the `reference` jet category of the same region:
       # L = process(ref) x transfer(cat) / transfer(ref), in the window, summed over eras; added
-      # to DY.
+      # to DY, with the DNN shape of the DY template fits. No nuisance of its own.
       lowmass_dy:
         process: DY_M_10to50
         transfer: DY_M_50
         reference: recovery
+        categories: [ SR_boosted ]
 
   - process: Minor
     allow_negative_bins_within_error: true
     max_n_sigma_for_negative_bins: 2
     allow_zero_integral: true
     preprocess:
-      members: [ VV, VVV, H, HH, W ]
+      members: [ VV, VVV, ggH, VBFH, VH, ttH, HH, W ]
       # W is ~0 there and its heavy events break the gates (kept in recovery)
       drop:
         W: [ SR_res2b, TT_res2b, DY_res2b, SR_boosted ]
