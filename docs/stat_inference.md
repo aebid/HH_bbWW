@@ -75,7 +75,7 @@ config/Datacards/
   systematics/              the uncertainties shared by DL, SL and the CI cards, one file per topic:
     luminosity.yaml           luminosity and pileup
     leptons.yaml              muon and electron ID, isolation and trigger; electron scale and resolution
-    jets.yaml                 JES, JER, AK4 b-tagging, AK8 Hbb, Hcc, tau21
+    jets.yaml                 JES, JER, AK4 b-tagging, AK8 Hbb, Hcc, tau21, nonres, light
     parton_shower.yaml        ISR, FSR
     dy_reweighting.yaml       the DY reweighting's fit statistics and model variations
   DL/systematics/           the DL-only uncertainties:
@@ -304,9 +304,23 @@ nuisances rather than fixing them:
   (`FatJetCorrProvider::sourceApplies`, `Corrections/fatjet.h`). `Hcc` is therefore tiny
   for most processes and will fall under the `canIgnore` threshold in many categories.
 
+These three apply only to processes with a real resonant X→bb jet: the signals and
+`fatjet_resonant_processes` in `config/global.yaml`. Two more cover the rest, also in boosted
+events only:
+
+- `CMS_bbww_ak8_nonres`: every other MC process (TT, DY, ...) has an SF of 1, with a flat
+  uncertainty (`fatjet_nonres_unc` in `config/global.yaml`).
+- `CMS_bbww_ak8_light_pt{200to300,300to350,350to425,425toInf}`: the light-flavour mistag SF
+  (`light_mistag: true` under `corrections: fatjet`), on every MC process. It acts only on AK8
+  jets with `hadronFlavour` not 4 or 5, one nuisance per AK8 pT bin. The SF is
+  a placeholder, 1 ± 100%: no central value is measured. It has its own columns,
+  `weight_FatJetLightSF_*`. Its values are in
+  `Corrections/data/AK8Jet/bbWW/ak8_light_mistag_sf_bbww.json`.
+
 The calibration files are per-era and cover the four 2022/2023 eras only, so as with btag
-there is nothing to register for `Run3_2024`. They are decorrelated per era for the same
-reason the btag `*stats*` sources are: four separate files means four independent fits.
+there is nothing to register for `Run3_2024`. `Hbb`, `Hcc` and `tau21` are decorrelated per era
+for the same reason the btag `*stats*` sources are: four separate files means four independent
+fits. `nonres` and `light` are not measured per era, so each is one nuisance for all eras.
 
 ### Where the binning is decided
 
