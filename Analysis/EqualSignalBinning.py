@@ -463,15 +463,19 @@ class Binning:
             per_era[e][proc] = new
         return shape
 
-    def read(self, files, channel, directory, window, only=None):
+    def read(self, files, channel, directory, window, only=None, processes=None):
         """{era: {merged-histogram name: (values, variances)}} of one category, projected on
-        `window`, plus the DNN-score bin edges; `only`: just these names (nominals)."""
+        `window`, plus the DNN-score bin edges; `only`: just these names (nominals);
+        `processes`: just these processes, with their variations."""
         out, x_edges = {}, None
         for era, f in files.items():
             d = f[f"{channel}/{directory}"]
             names = d.keys(recursive=False, cycle=False)
             if only is not None:
                 names = [n for n in names if n in only]
+            if processes is not None:
+                prefixes = tuple(p + "_" for p in processes)
+                names = [n for n in names if n in processes or n.startswith(prefixes)]
             if not names:
                 out[era] = {}
                 continue
@@ -698,7 +702,10 @@ class Binning:
                 "y_range"
             )
             window = tuple(y_range) if y_range else None
-        raw, x_edges = self.read(files, channel, directory, window)
+        # an input that does not depend on the mass holds the signals of every mass
+        processes = {m for ms in self.members.values() for m in ms}
+        processes.update(self.card.resolved(self.card.signals, mass), self.card.data)
+        raw, x_edges = self.read(files, channel, directory, window, processes=processes)
         nb = len(x_edges) - 1
         lowmass = self.lowmass_applies(channel, category)
         per_era = {
