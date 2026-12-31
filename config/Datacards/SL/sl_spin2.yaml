@@ -13,7 +13,6 @@ include:
   - ../systematics/dy_reweighting.yaml
   # SL-only uncertainties (every file of systematics/)
   - systematics/theory.yaml
-  - systematics/normalisations.yaml
   - systematics/fakes.yaml
   - sl_common.yaml
   # the signals of this spin, with their uncertainties (shared with DL/dl_spin2.yaml)

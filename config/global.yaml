@@ -166,7 +166,8 @@ corrections: &corrections_default
     parameterization: data_nlo
   # PDF (103 members) and QCD scale (8 muR/muF points): their weights.yaml norm entries have one
   # weight per member, and HistMerger writes every member histogram per physics-model process.
-  # The datacard step reduces them to Up/Down (Hessian with alpha_s; 7-point envelope). The
+  # The datacard step reduces them to Up/Down (Hessian PDF, alpha_s from members 101 / 102 as its own nuisance; 7-point
+  # envelope). The
   # members are self-normalised, so the *_shape_* nuisances are shape + acceptance only; the
   # rates stay in the datacard lnN terms.
   pdf:
@@ -491,27 +492,37 @@ payload_producers:
     target_groups: [ "signals", "backgrounds" ]
     is_global: True
     columns: [ ]
-    # The top nJet bin of each channel is lowered, per sample, where the per-cell factor is
+    # The top nJet bin of each group is lowered, per sample, where the per-cell factor is
     # unreliable (nearly cancelling NLO weights, cms-flaf/HH_bbWW#218): every cell must have a
     # factor in [1/3, 3] and keep N_eff(S1)/N_eff(S0) >= 0.25, in every tree and b-tag
-    # variation. If even >= 3 jets fails, the channel gets one factor. See FLAF
-    # Analysis/BtagShapeNorm.py.
+    # variation. If even >= 3 jets fails, the group gets one factor, or 1 if that one
+    # is still outside [1/3, 3]. See FLAF Analysis/BtagShapeNorm.py.
     dynamic_cap:
       guard: [ 0.3333333333, 3.0 ]
       min_neff_ratio: 0.25
       min_cap: 3
     # cells of the normalisation: <group>_<n> for n in range, the last one inclusive upwards
-    # (e_2: e channel and ncentralJet == 2, ..., e_8: ncentralJet >= 8); FLAF expand_bins
+    # (e_boosted_2: ncentralJet == 2, ..., e_boosted_8: ncentralJet >= 8); FLAF expand_bins.
+    # Boosted (any AK8 candidate, Hbb or W) and resolved keep their own yields. They are split
+    # before any AK4 b-tag, because the factor would otherwise cancel the effect of the SF on the
+    # b-tag efficiency. SL events with an AK8 W candidate and less than two b-tagged AK4 jets are
+    # in the analysis category resolved, but in boosted here.
     bins:
       variable: ncentralJet
       range: [ 2, 8 ]
       groups:
-        e: "channelId == static_cast<int>(Channel::e)"
-        mu: "channelId == static_cast<int>(Channel::mu)"
-        eE: "channelId == static_cast<int>(Channel::eE)"
-        eMu: "channelId == static_cast<int>(Channel::eMu)"
-        muMu: "channelId == static_cast<int>(Channel::muMu)"
-    n_cpus: 4
+        e_boosted: "channelId == static_cast<int>(Channel::e) && inclusive && (fatbjet_isValid || fatwjet_isValid)"
+        e_resolved: "channelId == static_cast<int>(Channel::e) && inclusive && !(fatbjet_isValid || fatwjet_isValid)"
+        mu_boosted: "channelId == static_cast<int>(Channel::mu) && inclusive && (fatbjet_isValid || fatwjet_isValid)"
+        mu_resolved: "channelId == static_cast<int>(Channel::mu) && inclusive && !(fatbjet_isValid || fatwjet_isValid)"
+        eE_boosted: "channelId == static_cast<int>(Channel::eE) && inclusive && (fatbjet_isValid || fatwjet_isValid)"
+        eE_resolved: "channelId == static_cast<int>(Channel::eE) && inclusive && !(fatbjet_isValid || fatwjet_isValid)"
+        eMu_boosted: "channelId == static_cast<int>(Channel::eMu) && inclusive && (fatbjet_isValid || fatwjet_isValid)"
+        eMu_resolved: "channelId == static_cast<int>(Channel::eMu) && inclusive && !(fatbjet_isValid || fatwjet_isValid)"
+        muMu_boosted: "channelId == static_cast<int>(Channel::muMu) && inclusive && (fatbjet_isValid || fatwjet_isValid)"
+        muMu_resolved: "channelId == static_cast<int>(Channel::muMu) && inclusive && !(fatbjet_isValid || fatwjet_isValid)"
+    # the event loop runs on one thread
+    n_cpus: 1
     max_runtime: 8.0
     cmssw_env: False
     awkward_based: True
@@ -546,7 +557,7 @@ plot_process_groups:
   - name: "HH (SM)"
     processes: [ HH ]
   - name: "Single Higgs"
-    processes: [ H ]
+    processes: [ H, ggH, VBFH, VH, ttH ]  # H: Run3_Model; by mode: Run3_Model_DYSplit
   - name: "W#rightarrow#ell#nu + Jets"
     processes: [ W ]
   - name: "DY m_{#ell#ell}#in[10,50] GeV"

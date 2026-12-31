@@ -1,4 +1,4 @@
-# DL: the DY templates and the low-mass DY estimate.
+# DL: the DY templates (the DY fit).
 uncertainties:
   # The DY templates (settings: dl_common.yaml, DY's preprocess: dy_template): each nuisance is
   # the band of the template of its channels and categories, and says how the template replaces
@@ -48,11 +48,5 @@ uncertainties:
     categories: [ SR_boosted ]
     preprocess: { dy_template: fit_only }
 
-  # The low-mass DY estimate (settings: dl_common.yaml, DY's preprocess: lowmass_dy) replaces the
-  # low-mass MC in this nuisance's categories (SR boosted, from SR recovery); the nuisance scales
-  # the estimate by [Down, Up] factors, +-100 %.
-  - name: CMS_bbww_dy_lowmass
-    type: shape
-    processes: [ DY ]
-    categories: [ SR_boosted ]
-    preprocess: { lowmass_dy: [ 0.0, 2.0 ] }
+  # The low-mass DY estimate in SR boosted (dl_common.yaml, DY's preprocess: lowmass_dy) has no
+  # nuisance of its own (removed in the 2026-12-11 uncertainty review): it enters at its nominal.
