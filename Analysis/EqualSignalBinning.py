@@ -148,6 +148,14 @@ class Card:
                     )
                 )
         self.pattern = model["input_file_pattern"]
+        # card category -> the input file it is read from, where that is not the model's
+        # (preprocess: category_inputs); the output is the model's file for every category
+        self.category_inputs = (cfg.get("preprocess") or {}).get(
+            "category_inputs"
+        ) or {}
+        unknown = sorted(set(self.category_inputs) - set(self.categories))
+        if unknown:
+            raise ValueError(f"category_inputs: {unknown} are not card categories")
         # the process model and the uncertainties the preprocess step builds
         self.model = PreprocessModel(cfg)
         self.signals, self.backgrounds, self.data, masses = [], [], [], set()
@@ -166,8 +174,9 @@ class Card:
                 self.backgrounds.append(name)
         self.masses = sorted(masses)
 
-    def input_file(self, era, mass):
-        return Template(self.pattern).substitute(ERA=era, **{self.param: mass})
+    def input_file(self, era, mass, category=None):
+        pattern = self.category_inputs.get(category, self.pattern)
+        return Template(pattern).substitute(ERA=era, **{self.param: mass})
 
     def directories(self, mass):
         """{card category: its directory in the input and output files} for one mass."""
@@ -727,12 +736,8 @@ class Binning:
         if lowmass and lm_out in bkgs:
             lm = self.lowmass
             # the reference category of the same region, projected on THIS category's window
+            # (not necessarily an input of the card's own categories)
             ref_dir = f"{directory.rsplit('/', 1)[0]}/{lm['reference']}"
-            if ref_dir not in self.card.directories(mass).values():
-                raise RuntimeError(
-                    f"lowmass_dy: reference {ref_dir} of {directory} is not a datacard "
-                    "category input"
-                )
             ref, _ = self.read(
                 files, channel, ref_dir, window, only={lm["process"], lm["transfer"]}
             )
@@ -1014,9 +1019,13 @@ class Binning:
     def run_mass(self, mass):
         """Bin and write every window of one mass; returns its binning.json record."""
         card = self.card
+        inputs = {
+            c: {e: card.input_file(e, mass, c) for e in card.eras}
+            for c in card.categories
+        }
         files = {
-            e: uproot.open(os.path.join(self.input_dir, card.input_file(e, mass)))
-            for e in card.eras
+            path: uproot.open(os.path.join(self.input_dir, path))
+            for path in {p for by_era in inputs.values() for p in by_era.values()}
         }
         out = {}
         reached = {}
@@ -1028,7 +1037,11 @@ class Binning:
             for channel in card.channels:
                 for category, directory in card.directories(mass).items():
                     per_era, bins, edges, factors, lowmass_by_era = self.bin_window(
-                        mass, channel, category, directory, files
+                        mass,
+                        channel,
+                        category,
+                        directory,
+                        {e: files[path] for e, path in inputs[category].items()},
                     )
                     reached[f"{channel}/{category}"] = len(bins)
                     for e, procs in per_era.items():

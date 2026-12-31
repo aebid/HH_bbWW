@@ -55,3 +55,5 @@ gates:
 control_region_bins:
   TT_CR: 5
   DY_CR: 5
+  CR_DL_TT: 5
+  CR_DL_DY: 5
