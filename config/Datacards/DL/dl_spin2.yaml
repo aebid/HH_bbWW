@@ -13,6 +13,7 @@ include:
   # DL-only uncertainties (every file of systematics/)
   - systematics/theory.yaml
   - systematics/dy_template.yaml
+  - systematics/dy_template_recovery.yaml
   - dl_common.yaml
   # the signals of this spin, with their uncertainties (shared with SL/sl_spin2.yaml)
   - ../signals/spin2.yaml

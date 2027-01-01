@@ -1,0 +1,14 @@
+# DL: the DY templates of SR recovery (see dy_template.yaml), for the cards with that category.
+uncertainties:
+  - name: CMS_bbww_dy_fit_eE_recovery
+    type: shape
+    processes: [ DY ]
+    channels: [ eE ]
+    categories: [ SR_recovery ]
+    preprocess: { dy_template: tail }
+  - name: CMS_bbww_dy_fit_muMu_recovery
+    type: shape
+    processes: [ DY ]
+    channels: [ muMu ]
+    categories: [ SR_recovery ]
+    preprocess: { dy_template: tail }

@@ -1,7 +1,8 @@
 # dl_common.yaml with the control regions of the multiclass DNN (Analysis/hh_bbww.py: defineDLClassRegions)
 # in place of the m_ll ones, fitted in the HME mass: TT/DY/OT = CR_DL_TT / CR_DL_DY / CR_DL_Other, res2b only.
-# SR res2b and recovery = SR_cls (the SR without the class CRs); the recovery events of the class CRs are in no
-# category (validation only).
+# SR res2b = SR_cls (the SR without the class CRs). No recovery category, SR or CR: its SR improves the limits by
+# at most 5 % (MX 320-360), and the res2b CR fit overpredicts the recovery CRs by 9 %. Its simulation is still
+# the reference of lowmass_dy below.
 # HH->bbWW DL datacards: the settings shared by the spin cards, which include
 # it with ../common.yaml (the settings of every card), the signals and the uncertainty files. Not a
 # card on its own. The merge is strict: anything set in two files is an error, so a setting that
@@ -22,7 +23,6 @@ channels:
 categories:
   - SR_res2b
   - SR_boosted
-  - SR_recovery
   - TT_res2b
   - DY_res2b
   - OT_res2b
@@ -32,7 +32,6 @@ exclude_bins:
 input_categories:
   SR_res2b: SR_cls_HMESub_m${MX}/res2b
   SR_boosted: SR_HMESub_m${MX}/boosted
-  SR_recovery: SR_cls_HMESub_m${MX}/recovery
   TT_res2b: CR_DL_TT/res2b
   DY_res2b: CR_DL_DY/res2b
   OT_res2b: CR_DL_Other/res2b
