@@ -1,6 +1,7 @@
 # dl_common.yaml with the control regions of the multiclass DNN (Analysis/hh_bbww.py: defineDLClassRegions)
-# in place of the m_ll ones, fitted in the HME mass: TT/DY = CR_DL_TT / CR_DL_DY, res2b and recovery;
-# SR res2b and recovery = SR_cls (the SR without the class CRs, CR_DL_Other too: its events are in no category).
+# in place of the m_ll ones, fitted in the HME mass: TT/DY/OT = CR_DL_TT / CR_DL_DY / CR_DL_Other, res2b only.
+# SR res2b and recovery = SR_cls (the SR without the class CRs); the recovery events of the class CRs are in no
+# category (validation only).
 # HH->bbWW DL datacards: the settings shared by the spin cards, which include
 # it with ../common.yaml (the settings of every card), the signals and the uncertainty files. Not a
 # card on its own. The merge is strict: anything set in two files is an error, so a setting that
@@ -23,21 +24,18 @@ categories:
   - SR_boosted
   - SR_recovery
   - TT_res2b
-  - TT_recovery
   - DY_res2b
-  - DY_recovery
+  - OT_res2b
 # No eMu DY CR: data 13-18 % above MC there (fakes suspected); CR-only GoF p < 0.002 with it, 0.59 without
 exclude_bins:
   DY_res2b: [ eMu ]
-  DY_recovery: [ eMu ]
 input_categories:
   SR_res2b: SR_cls_HMESub_m${MX}/res2b
   SR_boosted: SR_HMESub_m${MX}/boosted
   SR_recovery: SR_cls_HMESub_m${MX}/recovery
   TT_res2b: CR_DL_TT/res2b
-  TT_recovery: CR_DL_TT/recovery
   DY_res2b: CR_DL_DY/res2b
-  DY_recovery: CR_DL_DY/recovery
+  OT_res2b: CR_DL_Other/res2b
 
 # Merges the backgrounds, bins the DNN score of each sub-region and carries the QCD-scale / PDF
 # members to the final bins for the datacard maker to reduce (see docs/stat_inference.md). Needs
@@ -53,9 +51,8 @@ preprocess:
   # the control regions are read, and fitted, in the HME mass over its full range (no window)
   category_inputs:
     TT_res2b: ${ERA}/DeepHME_mass/DeepHME_mass.root
-    TT_recovery: ${ERA}/DeepHME_mass/DeepHME_mass.root
     DY_res2b: ${ERA}/DeepHME_mass/DeepHME_mass.root
-    DY_recovery: ${ERA}/DeepHME_mass/DeepHME_mass.root
+    OT_res2b: ${ERA}/DeepHME_mass/DeepHME_mass.root
   args:
     - --binning-config
     - config/Datacards/DL/binning_eqsig_DL_v2610.yaml

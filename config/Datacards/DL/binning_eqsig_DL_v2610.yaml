@@ -57,3 +57,4 @@ control_region_bins:
   DY_CR: 5
   CR_DL_TT: 5
   CR_DL_DY: 5
+  CR_DL_Other: 5
