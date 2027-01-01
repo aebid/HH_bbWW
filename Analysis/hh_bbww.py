@@ -407,7 +407,11 @@ class DataFrameBuilderForHistograms(DataFrameBuilderBase):
         SR_cls: the other SR events (Signal top at one mass or more). The class does not depend on the
         mass, so these are plain regions; an event that is signal-like at any mass stays in SR_cls.
         """
-        wanted = set(self.DL_CLASS_REGIONS) | {"SR_cls"}
+        wanted = (
+            set(self.DL_CLASS_REGIONS)
+            | {f"{r}_SS" for r in self.DL_CLASS_REGIONS}
+            | {"SR_cls"}
+        )
         if stage != "HistTuple" or not wanted & set(self.config["QCDRegions"]):
             return
         masses = [
@@ -426,6 +430,11 @@ class DataFrameBuilderForHistograms(DataFrameBuilderBase):
         base = "SR && DL && resolved"
         for region, idx in self.DL_CLASS_REGIONS.items():
             self.DefineAndAppend(region, f"{base} && DNN_class_allMasses == {idx}")
+            # same-sign counterpart (fakes check); never part of SR
+            self.DefineAndAppend(
+                f"{region}_SS",
+                f"ll_mass < 70 && SS_Iso && DL && resolved && DNN_class_allMasses == {idx}",
+            )
         self.DefineAndAppend("SR_cls", f"{base} && DNN_class_allMasses <= 0")
 
     def calculateMT(self):

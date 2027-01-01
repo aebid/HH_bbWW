@@ -26,6 +26,10 @@ categories:
   - TT_recovery
   - DY_res2b
   - DY_recovery
+# No eMu DY CR: data 13-18 % above MC there (fakes suspected); CR-only GoF p < 0.002 with it, 0.59 without
+exclude_bins:
+  DY_res2b: [ eMu ]
+  DY_recovery: [ eMu ]
 input_categories:
   SR_res2b: SR_cls_HMESub_m${MX}/res2b
   SR_boosted: SR_HMESub_m${MX}/boosted

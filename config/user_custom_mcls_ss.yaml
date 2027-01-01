@@ -1,0 +1,51 @@
+# v2610_mcls_ss (2027-01-01): central data/MC of the multiclass TT/DY CRs with SAME-SIGN leptons (fakes check, mainly eMu). No SR booked.
+fs_default: T3_US_FNALLPC:/store/user/lpcflaf/HH_bbWW/
+fs_anaTuple: T3_US_FNALLPC:/store/user/lpcflaf/HH_bbWW/
+fs_anaCacheTuple: T3_US_FNALLPC:/store/user/lpcflaf/HH_bbWW/
+fs_plots: T3_CH_CERNBOX:/store/user/daebi/HH_bbWW/
+phys_model: Run3_Model_DYSplit
+analysis_config_area: config
+histTuple_flavor: Control_Plots_mcls_SS
+compute_unc_variations: false
+compute_unc_histograms: false
+store_noncentral: false
+channelSelection:
+- eE
+- eMu
+- muMu
+categories:
+- res2b
+- recovery
+remove_merged_inputs: false
+plot_control_regions: &id001
+- CR_DL_TT_SS
+- CR_DL_DY_SS
+histTuple_flavors:
+  Control_Plots_mcls_SS:
+    regions: *id001
+    fullResolution_variables:
+    - lep1_pt
+    - lep2_pt
+    - ll_mass
+    variables:
+    - lep1_pt
+    - lep1_eta
+    - lep2_pt
+    - lep2_eta
+    - PuppiMET_pt
+    - ll_mass
+    - ll_pt
+    - ll_dR
+    - lep1_MT
+    - lep2_MT
+    - HT
+    - Njets
+    - bb_mass
+    - DeepHME_mass
+    - DNN_M300_Signal  # a DNN variable is needed: it loads the DNN cache the regions use
+    - DNN_M300_DY
+    - DNN_M300_TT
+    - lep1_Muon_pfRelIso04_all
+    - lep2_Muon_pfRelIso04_all
+    - lep1_Electron_pfRelIso03_all
+    - lep2_Electron_pfRelIso03_all
