@@ -56,7 +56,7 @@ class MemberVariations(unittest.TestCase):
         return r
 
     def test_listed_and_unlisted_members(self):
-        out = self.binning.build_processes(self.raw(), "SR_recovery", False, 300)
+        out = self.binning.build_processes(self.raw(), "SR_res2b", False, 300)
         tt, minor = out["TT"], out["Minor"]
         # TT = TT (10) + ttV (20): Down = 9 + 19, Up = 12 + 22
         np.testing.assert_allclose(tt["_alphas_shape_Down"][0], 28.0)
@@ -71,18 +71,18 @@ class MemberVariations(unittest.TestCase):
         raw = self.raw()
         del raw["ttV_pdf_shape_ttV_102"]
         with self.assertRaisesRegex(RuntimeError, "ttV_pdf_shape_ttV_102 is missing"):
-            self.binning.build_processes(raw, "SR_recovery", False, 300)
+            self.binning.build_processes(raw, "SR_res2b", False, 300)
 
     def test_non_finite_histogram(self):
         raw = self.raw()
         raw["VV_pdf_shape_VV_101"] = hist(*([np.nan] * N))
         with self.assertRaisesRegex(RuntimeError, "VV_pdf_shape_VV_101 is not finite"):
-            self.binning.build_processes(raw, "SR_recovery", False, 300)
+            self.binning.build_processes(raw, "SR_res2b", False, 300)
 
     def test_nominal_only(self):
         # the pooled DY fit reads the nominals alone: no variation is built or asked for
         raw = {m: v for m, v in self.raw().items() if "_pdf_shape_" not in m}
-        out = self.binning.build_processes(raw, "SR_recovery", False, 300, True)
+        out = self.binning.build_processes(raw, "SR_res2b", False, 300, True)
         self.assertFalse([s for s in out["TT"] if "alphas_shape" in s])
 
 

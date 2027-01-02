@@ -323,7 +323,10 @@ The DL cards (`DL/dl_spin0.yaml` and `DL/dl_spin2.yaml`, through their shared
 - reads the DNN score `DNN_M<MX>_Signal` in the category's frozen HME window: the
   sub-regions `<region>_HMESub_m<MX>` (Analysis/hist_booking.py) of the flavour `Signal_Extraction_DL_window`
   ([`config/sub_regions/hme_DL_v2610.yaml`](https://github.com/cms-flaf/HH_bbWW/blob/main/config/sub_regions/hme_DL_v2610.yaml)).
-  The control regions use their jet category's window. The sub-region histograms are filled only
+  The control regions `CR_DL_TT`, `CR_DL_DY` and `CR_DL_Other` (the classes of the multiclass DNN
+  inside the SR selection, `defineDLClassRegions` in `Analysis/hh_bbww.py`) are read in the HME mass,
+  without a window, from the file named for their category in `preprocess: category_inputs`. They do
+  not depend on the mass. The sub-region histograms are filled only
   with events inside the window, so there is nothing to cut here. With `windows:` in the binning
   configuration it instead cuts the windows out of the 2D `DNN_m<MX>_vs_HME` histograms;
 - carries the members of the QCD-scale and PDF uncertainties (`members:` in the cards) to the
@@ -337,8 +340,8 @@ The DL cards (`DL/dl_spin0.yaml` and `DL/dl_spin2.yaml`, through their shared
   (`Analysis/DYTemplate.py`) in the same-flavour resolved SR and in SR boosted. Each template
   is compared with the raw MC it replaces, bin by bin (`template_pulls` in `binning.json`,
   with a warning beyond `guard_sigma`);
-- bins the DNN score from the top down: the SR into equal-signal bins, the control
-  regions into `control_region_bins` (5) bins of equal background. A bin closes only
+- bins the SR in the DNN score from the top down into equal-signal bins, and the control
+  regions in the HME mass into `control_region_bins` (5) bins of equal background. A bin closes only
   once every background passes the statistics and positivity gates, for the nominal and
   every variation; a background with `preprocess: {gates: false}` (the SL Fakes) is binned but
   takes no part in them.

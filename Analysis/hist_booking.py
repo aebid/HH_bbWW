@@ -18,11 +18,11 @@ A flavour::
     histTuple_flavors:
       Signal_Extraction_DL_window:
         variables: [ ... ]
-        regions: [ SR, TT_CR, DY_CR ]            # booked; must hold every sub-region's base region
+        regions: [ SR, SR_cls, CR_DL_TT ]        # booked; must hold every sub-region's base region
         sub_regions:
           - name: HMESub                        # letters and digits, no underscore
             cuts: config/sub_regions/hme_DL_v2610.yaml
-            regions: [ SR, TT_CR, DY_CR ]         # the base regions it restricts
+            regions: [ SR, SR_cls ]               # the base regions it restricts
             points: all                           # or a list of model points, e.g. [ { mass: 300 } ]
 
 ``regions()`` returns the base regions of the sub-regions whether booked or not, and HistPlotTask plots

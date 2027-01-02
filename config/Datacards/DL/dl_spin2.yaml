@@ -52,7 +52,6 @@ limit_plots:
       - { name: "Combined spin-2 (graviton)", glob: "*.txt" }
       # each jet category with its control regions (dhi combines the cards of one mass)
       - { name: "res 2b", glob: "${ERA}/categories/*_res2b/*.txt" }
-      - { name: "recovery", glob: "${ERA}/categories/*_recovery/*.txt" }
       - { name: "boosted", glob: "${ERA}/categories/*_boosted/*.txt" }
     external_limits:
       - { file: config/Datacards/run2_external_limits.json, key: "DL/spin2" }

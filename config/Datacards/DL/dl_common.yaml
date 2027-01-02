@@ -1,4 +1,4 @@
-# HH->bbWW DL datacards: the settings shared by dl_spin0.yaml and dl_spin2.yaml, which include
+# HH->bbWW DL datacards: the settings shared by the spin cards, which include
 # it with ../common.yaml (the settings of every card), the signals and the uncertainty files. Not a
 # card on its own. The merge is strict: anything set in two files is an error, so a setting that
 # differs between the spins goes in the spin cards.
@@ -10,31 +10,35 @@ channels:
   - muMu
   - eMu
   - eE
-# SR (equal-signal DNN bins) and the TT/DY control regions (5 equal-background bins), each in its
-# jet category's HME window: the sub-regions <region>_HMESub_m<MX> (Analysis/hist_booking.py,
-# config/sub_regions/hme_DL_v2610.yaml), where DNN_M<MX>_Signal holds the events inside the window
-# of MX. No "/" in the names: they become bin and MC-stat nuisance names, which dhi's impact
+# SR: equal-signal DNN bins in the HME window of its jet category, the sub-regions
+# <region>_HMESub_m<MX> (Analysis/hist_booking.py, config/sub_regions/hme_DL_v2610.yaml), where
+# DNN_M<MX>_Signal holds the events inside the window of MX.
+# CRs: the TT, DY and Other classes of the multiclass DNN inside the SR selection (m_ll < 70, resolved;
+# Analysis/hh_bbww.py: defineDLClassRegions), 5 equal-background bins of the HME mass, no window, the
+# same for every MX. SR_res2b is the SR without them (SR_cls).
+# No recovery category: its SR improves the limits by at most 5 % (MX 320-360), and a fit of the res2b
+# CRs to data overpredicts the recovery CRs by 9 %.
+# No "/" in the names: they become bin and MC-stat nuisance names, which dhi's impact
 # merging cannot handle with a "/"; input_categories maps them to the inputs.
 categories:
   - SR_res2b
   - SR_boosted
-  - SR_recovery
   - TT_res2b
-  - TT_recovery
   - DY_res2b
-  - DY_recovery
+  - OT_res2b
+# No eMu DY CR: data 13-18 % above MC there (fakes suspected); CR-only GoF p < 0.002 with it, 0.59 without
+exclude_bins:
+  DY_res2b: [ eMu ]
 input_categories:
-  SR_res2b: SR_HMESub_m${MX}/res2b
+  SR_res2b: SR_cls_HMESub_m${MX}/res2b
   SR_boosted: SR_HMESub_m${MX}/boosted
-  SR_recovery: SR_HMESub_m${MX}/recovery
-  TT_res2b: TT_CR_HMESub_m${MX}/res2b
-  TT_recovery: TT_CR_HMESub_m${MX}/recovery
-  DY_res2b: DY_CR_HMESub_m${MX}/res2b
-  DY_recovery: DY_CR_HMESub_m${MX}/recovery
+  TT_res2b: CR_DL_TT/res2b
+  DY_res2b: CR_DL_DY/res2b
+  OT_res2b: CR_DL_Other/res2b
 
 # Merges the backgrounds, bins the DNN score of each sub-region and carries the QCD-scale / PDF
 # members to the final bins for the datacard maker to reduce (see docs/stat_inference.md). Needs
-# Run3_Model_DYSplit inputs of the flavour Signal_Extraction_DL_window, with TT_CR and DY_CR.
+# Run3_Model_DYSplit inputs of the flavour Signal_Extraction_DL_window.
 # --jobs: masses in parallel; on condor give the task as many CPUs (--PreprocessShapesTask-n-cpus 8).
 # The binning configuration holds the binning only. To reuse saved edges instead, replace it by
 # --edges config/Datacards/DL/<a binning.json of this step> (or give both: its gates then warn).
@@ -43,6 +47,11 @@ input_categories:
 # ignores those blocks (Analysis/preprocess_config.py reads and checks them).
 preprocess:
   script: Analysis/EqualSignalBinning.py
+  # the control regions are read, and fitted, in the HME mass over its full range (no window)
+  category_inputs:
+    TT_res2b: ${ERA}/DeepHME_mass/DeepHME_mass.root
+    DY_res2b: ${ERA}/DeepHME_mass/DeepHME_mass.root
+    OT_res2b: ${ERA}/DeepHME_mass/DeepHME_mass.root
   args:
     - --binning-config
     - config/Datacards/DL/binning_eqsig_DL_v2610.yaml
@@ -62,11 +71,6 @@ processes:
     max_n_sigma_for_negative_bins: 2
     preprocess:
       members: [ DY_M_10to50, DY_M_50 ]
-      # m_ll < 50 is outside the CRs by construction. In SR_boosted the low-mass estimate leaves
-      # its MC out of DY; SR_boosted is not listed, as the earlier `SR/boosted` never matched
-      # the sub-region inputs (known issue, to be fixed separately).
-      drop:
-        DY_M_10to50: [ TT_res2b, TT_recovery, DY_res2b, DY_recovery ]
       # Smooth DY templates (Analysis/DYTemplate.py, exp(polynomial) fits in effective counts) in
       # place of the DY MC where it is a few heavy, partly negative weights; where, and how (tail
       # or fit_only), is set by their nuisances (systematics/dy_template.yaml). tail: raw MC below
@@ -87,7 +91,7 @@ processes:
       lowmass_dy:
         process: DY_M_10to50
         transfer: DY_M_50
-        reference: recovery
+        reference: recovery # not a category of the card: read from the SR inputs
         categories: [ SR_boosted ]
 
   - process: Minor
@@ -96,8 +100,8 @@ processes:
     allow_zero_integral: true
     preprocess:
       members: [ VV, VVV, ggH, VBFH, VH, ttH, HH, W ]
-      # W is ~0 there and its heavy events break the gates (kept in recovery)
+      # W is ~0 there and its heavy events break the gates (kept in the DY and Other CRs)
       drop:
-        W: [ SR_res2b, TT_res2b, DY_res2b, SR_boosted ]
+        W: [ SR_res2b, TT_res2b, SR_boosted ]
 
 # The uncertainties are in ../systematics/ (shared with SL) and systematics/ (DL only).

@@ -87,8 +87,15 @@ def with_tilts(cfg):
             "preprocess": {"cr_tilt": size},
         }
         for p, size in (("TT", 0.02), ("DY", 0.04))
-        for c in ("res2b", "recovery")
+        for c in ("res2b",)
     ]
+    return cfg
+
+
+def with_recovery(cfg):
+    """The card with the reference of the low-mass DY estimate as a category of its own."""
+    cfg["categories"].append("SR_recovery")
+    cfg["input_categories"]["SR_recovery"] = "SR_HMESub_m${MX}/recovery"
     return cfg
 
 
@@ -124,15 +131,15 @@ class DLCards(unittest.TestCase):
                 "Minor": ["VV", "VVV", "ggH", "VBFH", "VH", "ttH", "HH", "W"],
             },
         )
-        # no boosted control regions: the boosted category is fitted in the SR only
+        # no recovery category; the boosted category is fitted in the SR only
+        self.assertFalse([c for c in card()["categories"] if "recovery" in c])
         categories = card()["categories"]
         self.assertIn("SR_boosted", categories)
         self.assertNotIn("TT_boosted", categories)
         self.assertNotIn("DY_boosted", categories)
         self.assertEqual(m.dropped_in("SR_res2b"), {"W"})
-        self.assertEqual(m.dropped_in("TT_res2b"), {"W", "DY_M_10to50"})
-        self.assertEqual(m.dropped_in("TT_recovery"), {"DY_M_10to50"})
-        self.assertEqual(m.dropped_in("SR_recovery"), set())
+        self.assertEqual(m.dropped_in("TT_res2b"), {"W"})
+        self.assertEqual(m.dropped_in("DY_res2b"), set())
         self.assertEqual(m.member_uncs["QCD_scale_TT"], [("TT", (-0.036, 0.025))])
         self.assertEqual(m.member_uncs["QCD_scale_ttV"], [("ttV", (-0.12, 0.12))])
         self.assertEqual(len(m.member_uncs["PDF_alphas"]), 12)
@@ -162,7 +169,7 @@ class DLCards(unittest.TestCase):
         self.assertEqual(m.cr_tilts, [])
         names = {u["name"] for u in card()["uncertainties"]}
         self.assertFalse({n for n in names if "_norm_" in n or "_shape_res2b" in n})
-        self.assertEqual(len(m.templates), 7)
+        self.assertEqual(len(m.templates), 5)
         self.assertEqual(
             m.template("eE", "SR_res2b"), ("tail", "CMS_bbww_dy_fit_eE_res2b")
         )
@@ -454,13 +461,13 @@ class Strict(unittest.TestCase):
         cfg = with_lowmass_nuisance(card())
         entry(cfg, "CMS_bbww_dy_lowmass")["channels"] = ["eE"]
         self.assertRaisesWith("split the DY template pool", cfg)
-        cfg = with_lowmass_nuisance(card())
+        cfg = with_lowmass_nuisance(with_recovery(card()))
         entry(cfg, "CMS_bbww_dy_lowmass")["categories"] = ["SR_boosted", "SR_recovery"]
         self.assertRaisesWith("its own reference category", cfg)
         cfg = card()
         process(cfg, "DY")["preprocess"]["lowmass_dy"]["channels"] = ["eE"]
         self.assertRaisesWith("split the DY template pool", cfg)
-        cfg = card()
+        cfg = with_recovery(card())
         process(cfg, "DY")["preprocess"]["lowmass_dy"]["categories"] += ["SR_recovery"]
         self.assertRaisesWith("its own reference category", cfg)
 

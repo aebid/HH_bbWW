@@ -1,5 +1,5 @@
 # Equal-signal binning of the DL fit inputs (Analysis/EqualSignalBinning.py, the DL cards' preprocess
-# step): each category is its HME sub-region <region>_HMESub_m<MX> (1D DNN_M<MX>_Signal), binned in
+# step): each SR category is its HME sub-region <region>_HMESub_m<MX> (1D DNN_M<MX>_Signal), binned in
 # the DNN score from the top into bins of equal signal; a bin closes only once the backgrounds pass
 # the gates.
 #
@@ -14,31 +14,31 @@
 
 # Target bins per window (n <= 20, best TT-only expected sensitivity); the gates may merge fewer.
 n_bins:
-  250: { res2b: 16, recovery: 20, boosted: 1 }
-  260: { res2b: 20, recovery: 20, boosted: 12 }
-  270: { res2b: 20, recovery: 20, boosted: 17 }
-  280: { res2b: 20, recovery: 20, boosted: 19 }
-  300: { res2b: 20, recovery: 19, boosted: 14 }
-  320: { res2b: 20, recovery: 20, boosted: 19 }
-  350: { res2b: 20, recovery: 20, boosted: 18 }
-  360: { res2b: 20, recovery: 20, boosted: 20 }
-  400: { res2b: 20, recovery: 18, boosted: 20 }
-  450: { res2b: 14, recovery: 20, boosted: 17 }
-  500: { res2b: 19, recovery: 18, boosted: 19 }
-  550: { res2b: 17, recovery: 20, boosted: 17 }
-  600: { res2b: 15, recovery: 18, boosted: 14 }
-  650: { res2b: 14, recovery: 19, boosted: 14 }
-  700: { res2b: 20, recovery: 15, boosted: 16 }
-  750: { res2b: 16, recovery: 19, boosted: 8 }
-  800: { res2b: 16, recovery: 18, boosted: 12 }
-  850: { res2b: 16, recovery: 20, boosted: 6 }
-  900: { res2b: 16, recovery: 20, boosted: 7 }
-  1000: { res2b: 15, recovery: 15, boosted: 7 }
-  1100: { res2b: 13, recovery: 16, boosted: 3 }
-  1200: { res2b: 16, recovery: 18, boosted: 5 }
-  1300: { res2b: 17, recovery: 13, boosted: 6 }
-  1400: { res2b: 8, recovery: 13, boosted: 3 }
-  1500: { res2b: 10, recovery: 13, boosted: 3 }
+  250: { res2b: 16, boosted: 1 }
+  260: { res2b: 20, boosted: 12 }
+  270: { res2b: 20, boosted: 17 }
+  280: { res2b: 20, boosted: 19 }
+  300: { res2b: 20, boosted: 14 }
+  320: { res2b: 20, boosted: 19 }
+  350: { res2b: 20, boosted: 18 }
+  360: { res2b: 20, boosted: 20 }
+  400: { res2b: 20, boosted: 20 }
+  450: { res2b: 14, boosted: 17 }
+  500: { res2b: 19, boosted: 19 }
+  550: { res2b: 17, boosted: 17 }
+  600: { res2b: 15, boosted: 14 }
+  650: { res2b: 14, boosted: 14 }
+  700: { res2b: 20, boosted: 16 }
+  750: { res2b: 16, boosted: 8 }
+  800: { res2b: 16, boosted: 12 }
+  850: { res2b: 16, boosted: 6 }
+  900: { res2b: 16, boosted: 7 }
+  1000: { res2b: 15, boosted: 7 }
+  1100: { res2b: 13, boosted: 3 }
+  1200: { res2b: 16, boosted: 5 }
+  1300: { res2b: 17, boosted: 6 }
+  1400: { res2b: 8, boosted: 3 }
+  1500: { res2b: 10, boosted: 3 }
 
 # Per bin, summed over eras, nominal and every variation: total background >= min_bkg with
 # N_eff >= min_bkg_neff; every background >= 0; a background >= exempt_fraction of its window also
@@ -50,8 +50,9 @@ gates:
   min_variation_neff: 2
   exempt_fraction: 0.05
 
-# Control regions: the window in this many equal-background DNN bins (same gates); binned, they also
+# Control regions: this many equal-background HME-mass bins (same gates); binned, they also
 # constrain the shape nuisances shared with the SR.
 control_region_bins:
-  TT_CR: 5
-  DY_CR: 5
+  CR_DL_TT: 5
+  CR_DL_DY: 5
+  CR_DL_Other: 5

@@ -396,6 +396,36 @@ class DataFrameBuilderForHistograms(DataFrameBuilderBase):
                 """,
             )
 
+    # DL control regions from the multiclass DNN, inside the SR (m_ll < 70), resolved events only.
+    DL_CLASSES = ["Signal", "TT", "DY", "Other"]
+    DL_CLASS_REGIONS = {"CR_DL_TT": 1, "CR_DL_DY": 2, "CR_DL_Other": 3}
+
+    def defineDLClassRegions(self, stage):
+        """CR_DL_<class>: the class is the top DNN class at every mass of the parametric network.
+        SR_cls: the other SR events (Signal top at one mass or more). The class does not depend on the
+        mass, so these are plain regions; an event that is signal-like at any mass stays in SR_cls.
+        """
+        wanted = set(self.DL_CLASS_REGIONS) | {"SR_cls"}
+        if stage != "HistTuple" or not wanted & set(self.config["QCDRegions"]):
+            return
+        masses = [
+            col[: -len("_Signal")]
+            for col in self.config["payload_producers"]["DNN"]["columns"]
+            if col.endswith("_Signal")
+        ]
+        for m in masses:
+            scores = ", ".join(f"DNN_{m}_{c}" for c in self.DL_CLASSES)
+            self.df = self.df.Define(
+                f"DNN_{m}_class", f"static_cast<int>(hh_bbww::ArgMax({{{scores}}}))"
+            )
+        first = f"DNN_{masses[0]}_class"
+        same = " && ".join(f"DNN_{m}_class == {first}" for m in masses[1:]) or "true"
+        self.df = self.df.Define("DNN_class_allMasses", f"({same}) ? {first} : -1")
+        base = "SR && DL && resolved"
+        for region, idx in self.DL_CLASS_REGIONS.items():
+            self.DefineAndAppend(region, f"{base} && DNN_class_allMasses == {idx}")
+        self.DefineAndAppend("SR_cls", f"{base} && DNN_class_allMasses <= 0")
+
     def calculateMT(self):
         self.df = self.df.Define(
             "lep1_MT", f"(lep1_legType > 0) ? Calculate_MT(lep1_p4, PuppiMET_p4) : 0.0"
@@ -1555,6 +1585,8 @@ def PrepareDfForHistograms(dfForHistograms, isData, stage):
     dfForHistograms.defineQCDRegions()
     dfForHistograms.defineControlRegions(stage)
     dfForHistograms.defineCategories()
+    # after the categories: the DL class regions need `resolved`
+    dfForHistograms.defineDLClassRegions(stage)
     dfForHistograms.df = defineTopCandP4(dfForHistograms.df)
     dfForHistograms.df = defineLepWCandP4(dfForHistograms.df)
     dfForHistograms.df = AddHHSystemVariables(dfForHistograms.df)
